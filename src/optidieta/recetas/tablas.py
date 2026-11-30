@@ -36,14 +36,26 @@ def load_equivalentes(path: Path, alimentos: Mapping[int, Alimento]) -> dict[str
     return eq
 
 
-def load_temporada(path: Path) -> dict[int, frozenset[int]]:
-    """bedca_id → meses (1–12) de temporada. Lo que no está en la tabla se considera de todo el año."""
+NIVELES_TEMPORADA = ("amplia", "estricta")
+
+
+def load_temporada(path: Path, nivel: str = "estricta") -> dict[int, frozenset[int]]:
+    """bedca_id → meses (1–12) de temporada en el nivel pedido. Lo que no está en la tabla es de todo el año.
+
+    `amplia`: el producto se comercializa ese mes (nivel mayor o menor del calendario del MAPA).
+    `estricta`: solo los meses de mayor nivel de comercialización (pico de producción nacional).
+    """
+    if nivel not in NIVELES_TEMPORADA:
+        raise ValueError(f"nivel de temporada desconocido: {nivel!r} (válidos: {NIVELES_TEMPORADA})")
     with open(path, "rb") as f:
         raw = tomllib.load(f)["meses"]
-    out = {int(k): frozenset(int(m) for m in v) for k, v in raw.items()}
-    for k, v in out.items():
-        if not v or not v <= set(range(1, 13)):
-            raise ValueError(f"temporada de {k}: meses no válidos {sorted(v)}")
+    out: dict[int, frozenset[int]] = {}
+    for k, v in raw.items():
+        amplia, estricta = frozenset(int(m) for m in v["amplia"]), frozenset(int(m) for m in v["estricta"])
+        if not amplia or not estricta or not amplia <= set(range(1, 13)) or not estricta <= amplia:
+            raise ValueError(f"temporada de {k}: meses no válidos (amplia {sorted(amplia)}, "
+                             f"estricta {sorted(estricta)})")
+        out[int(k)] = amplia if nivel == "amplia" else estricta
     return out
 
 

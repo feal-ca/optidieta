@@ -155,7 +155,7 @@ Rendimiento (decidido por el usuario): menos de 5 s por plan como objetivo y 60 
    - El coste de la primera selección es un mínimo: ningún plan válido puede costar menos. La app muestra la distancia entre el plan final y ese mínimo ("como mucho un 3 % por encima del mejor posible").
 3. Un test permanente compara el modelo conjunto (con más tiempo) y el de dos etapas en los casos de referencia, para poder decirle al dietista cuánto se acercan los planes rápidos.
 
-Antes de resolver se filtran las recetas por dieta, ingredientes vetados y temporada, y se preseleccionan unas 150 candidatas. Holgura del 1–2 % y, al agotar el tiempo, la mejor solución encontrada.
+Antes de resolver se filtran las recetas por dieta, ingredientes vetados y temporada, y se preseleccionan unas 150 candidatas. La temporada es una opción del usuario con tres valores: ignorarla, amplia (el producto se comercializa ese mes) o estricta (solo los meses de mayor comercialización según el calendario del MAPA, que favorece la producción próxima). Por defecto, estricta. Holgura del 1–2 % y, al agotar el tiempo, la mejor solución encontrada.
 
 Valores por defecto del hogar: tiempo activo de 30 min entre semana y 60 min en fin de semana; despensa básica marcada (sal, aceite de oliva, pimienta, especias comunes), que no se compra esa semana pero sí cuenta en el coste por lo que se usa. Lo que no esté en despensa se compra.
 

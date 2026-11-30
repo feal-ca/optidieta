@@ -1,33 +1,40 @@
-# Meses de temporada de las frutas y hortalizas frescas del catálogo (bedca_id → meses 1–12).
+# Meses de temporada de las frutas y hortalizas frescas del catálogo (bedca_id → meses 1–12), en dos niveles:
+#   amplia: el producto aparece en la página del mes (nivel de comercialización mayor o menor);
+#   estricta: solo los meses con mayor nivel de comercialización (pico de producción nacional, más próximo).
+# El modelo semanal deja elegir entre ignorar la temporada, amplia o estricta.
 # Fuente: Ministerio de Agricultura, Pesca y Alimentación, «Calendario de frutas y hortalizas» (#alimentosdespaña,
 # 2018), https://www.alimentosdespana.es/dam/ade/contenido/campanas/campanas-del-ministerio/frutas/calendario-de-frutas-y-hortalizas-de-temporada/calendario_web.pdf
-# Cuenta un mes si el producto aparece en su página, con nivel de comercialización mayor o menor.
-# No están aquí (todo el año): los que el calendario da los doce meses (tomate, lechuga, cebolla, ajo, acelga,
-# berenjena, calabacín, calabaza, pepino, pimiento, rábano, repollo, zanahoria, limón, plátano) y los que no
-# recoge (arándano, lima, papaya, piña, dátil, champiñón, patata, batata, maíz, perejil). Congelados y conservas
-# no llevan temporada: su alimento es otro.
+# Es una infografía sin texto: los niveles se leyeron a mano de cada página (icono a todo color o atenuado).
+# No están aquí (todo el año en los dos niveles): los que el calendario da los doce meses con nivel mayor
+# (tomate, lechuga, cebolla, ajo, berenjena, calabacín, pepino, pimiento, puerro, rábano, zanahoria, plátano) y los
+# que no recoge (arándano, lima, papaya, piña, dátil, champiñón, patata, batata, maíz, perejil). Congelados y
+# conservas no llevan temporada: su alimento es otro.
 [meses]
-1623 = [1, 2, 3, 4, 5, 10, 11, 12]           # aguacate
-2213 = [1, 10, 11, 12]                       # caqui
-2220 = [4, 5, 6, 7, 8]                       # cereza
-914 = [1, 2, 3, 4, 10, 11, 12]               # frambuesa
-2225 = [1, 2, 3, 4, 5]                       # fresa
-2226 = [9, 10, 11]                           # granada
-2228 = [1, 2, 3, 4, 9, 10, 11, 12]           # kiwi
-2229 = [1, 2, 3, 4, 9, 10, 11, 12]           # mandarina
-1186 = [7, 8, 9, 10, 11]                     # mango
-2231 = [1, 2, 3, 4, 9, 10, 11, 12]           # manzana
-2232 = [4, 5, 6, 7, 8, 9, 10]                # melocotón
-2234 = [5, 6, 7, 8, 9]                       # melón
-2235 = [1, 2, 3, 4, 5, 10, 11, 12]           # naranja
-2241 = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12]  # pera
-2246 = [1, 2, 3, 4, 5, 11, 12]               # pomelo
-2249 = [8, 9, 10, 11, 12]                    # uva
-1176 = [1, 2, 3, 4, 5, 6, 10, 11, 12]        # alcachofa
-2366 = [1, 2, 3, 4, 10, 11, 12]              # apio
-388 = [1, 2, 3, 4, 5, 6, 9, 10, 11, 12]      # brócoli
-2388 = [1, 9, 10, 11, 12]                    # endibia
-2390 = [1, 2, 3, 4, 5, 6, 10, 11, 12]        # escarola
-151 = [3, 4, 5, 6, 9]                        # espárrago verde
-2194 = [1, 2, 3, 4, 5, 6, 11]                # haba fresca
-2198 = [7, 8, 9, 10, 11, 12]                 # judía verde
+1623 = { amplia = [1, 2, 3, 4, 5, 10, 11, 12], estricta = [1, 2, 3, 4, 11, 12] }          # aguacate
+2213 = { amplia = [1, 10, 11, 12], estricta = [10, 11, 12] }                              # caqui
+2220 = { amplia = [4, 5, 6, 7, 8], estricta = [5, 6, 7] }                                 # cereza
+914 = { amplia = [1, 2, 3, 4, 10, 11, 12], estricta = [1, 2, 3, 4, 10, 11, 12] }          # frambuesa
+2225 = { amplia = [1, 2, 3, 4, 5], estricta = [1, 2, 3, 4, 5] }                           # fresa
+2226 = { amplia = [9, 10, 11], estricta = [10, 11] }                                      # granada
+2228 = { amplia = [1, 2, 3, 4, 9, 10, 11, 12], estricta = [1, 2, 3, 10, 11, 12] }         # kiwi
+411 = { amplia = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], estricta = [1, 2, 3, 4, 5, 8, 9, 11, 12] }  # limón
+2229 = { amplia = [1, 2, 3, 4, 9, 10, 11, 12], estricta = [1, 2, 3, 4, 10, 11, 12] }      # mandarina
+1186 = { amplia = [7, 8, 9, 10, 11], estricta = [8, 9, 10, 11] }                          # mango
+2231 = { amplia = [1, 2, 3, 4, 9, 10, 11, 12], estricta = [1, 2, 3, 9, 10, 11, 12] }      # manzana
+2232 = { amplia = [4, 5, 6, 7, 8, 9, 10], estricta = [5, 6, 7, 8, 9] }                    # melocotón
+2234 = { amplia = [5, 6, 7, 8, 9], estricta = [6, 7, 8] }                                 # melón
+2235 = { amplia = [1, 2, 3, 4, 5, 10, 11, 12], estricta = [1, 2, 3, 4, 5, 11, 12] }       # naranja
+2241 = { amplia = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12], estricta = [1, 2, 3, 7, 8, 9, 10, 11, 12] }  # pera
+2246 = { amplia = [1, 2, 3, 4, 5, 11, 12], estricta = [1, 2, 3, 4, 12] }                  # pomelo
+2249 = { amplia = [8, 9, 10, 11, 12], estricta = [9, 10, 11, 12] }                        # uva
+2212 = { amplia = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], estricta = [1, 2, 3, 4, 5, 8, 9, 10, 11, 12] }  # acelga
+1176 = { amplia = [1, 2, 3, 4, 5, 6, 10, 11, 12], estricta = [1, 2, 3, 4, 5, 12] }        # alcachofa
+2366 = { amplia = [1, 2, 3, 4, 11, 12], estricta = [1, 2, 3, 11, 12] }                    # apio
+388 = { amplia = [1, 2, 3, 4, 5, 6, 9, 10, 11, 12], estricta = [1, 2, 3, 4, 5, 6, 10, 11, 12] }  # brócoli
+2378 = { amplia = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], estricta = [1, 2, 3, 9, 10, 11, 12] }  # calabaza
+2388 = { amplia = [1, 9, 10, 11, 12], estricta = [9, 10, 11] }                            # endibia
+2390 = { amplia = [1, 2, 3, 4, 5, 6, 10, 11, 12], estricta = [1, 2, 3, 4, 10, 11, 12] }   # escarola
+151 = { amplia = [3, 4, 5, 6, 9], estricta = [3, 4, 5, 6, 9] }                            # espárrago verde
+2194 = { amplia = [1, 2, 3, 4, 5, 6, 11], estricta = [1, 2, 3, 4, 5] }                    # haba fresca
+2198 = { amplia = [7, 8, 9, 10, 11, 12], estricta = [8, 9, 10] }                          # judía verde
+2417 = { amplia = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], estricta = [1, 2, 3, 9, 10, 11, 12] }  # repollo

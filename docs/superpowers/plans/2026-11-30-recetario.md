@@ -61,7 +61,7 @@
 
 **Interfaces:**
 - Produces: `load_equivalentes(path) -> dict[str, frozenset[int]]` (grupo → `bedca_id`s); `ValueError` si un id no está en `alimentos.csv` revisado o si los miembros no comparten grupo AESAN (`validar_equivalentes(eq, alimentos) -> list[str]`).
-- Produces: `load_temporada(path) -> dict[int, frozenset[int]]` (`bedca_id` → meses 1–12). Alimentos que no estén: todo el año.
+- Produces: `load_temporada(path, nivel="estricta") -> dict[int, frozenset[int]]` (`bedca_id` → meses 1–12) con `nivel` en `amplia` (nivel de comercialización mayor o menor) o `estricta` (solo mayor). Alimentos que no estén: todo el año.
 - Produces: `load_medidas(path) -> pd.DataFrame` con columnas `alimento` (texto), `medida` (texto: "unidad mediana", "cucharada sopera", "ración"…), `gramos` (float).
 - `config/equivalentes.toml` inicial (ampliable): `pescado_blanco` (merluza, bacalao, lubina…), `pescado_azul` (salmón, caballa, sardina, trucha), `legumbre_cocida` (garbanzo, alubia y lenteja en conserva), `legumbre_seca` (garbanzo, judía blanca, judía pinta, lenteja secos), `hoja_verde` (espinaca, acelga), `carne_blanca` (pollo, pavo), `pasta` (pasta cruda e integral), `arroz` (arroz e integral), `queso_curado` (curado, semicurado, manchego…), `fruto_seco` (almendra, avellana, nuez), `leche` (entera, semidesnatada, desnatada).
 - `config/temporada.toml`: meses de las frutas y verduras frescas del catálogo según el calendario de temporada de frutas y hortalizas en España (fuente citada en el fichero). Congelados y conservas no llevan temporada porque su `alimento_id` es otro.
@@ -136,8 +136,8 @@
 - Test: `tests/test_recetario.py`
 
 **Interfaces:**
-- Produces: `compilar(recetas: list[Receta], alimentos, kcal_100g, temporada_tabla) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]`: tablas `recetas` (una fila por receta válida: id, nombre, fuente, url, adaptada_de, raciones, activo_min, total_min, tiempo_estimado, nevera_dias, congelable, franjas, dietas, meses, kcal_racion), `ingredientes` (receta_id, orden, texto, alimento_id, g_racion, g_min, g_max, papel, grupo_equiv, g_estimado) y `revision` (receta_id, nombre, problemas).
-- Produces: `cobertura(recetas_df) -> pd.DataFrame`: por dieta (`omnivora`, `vegetariana`, `vegana`, `sin_gluten`, `sin_lactosa`) × estación (invierno, primavera, verano, otoño) × tipo (`comida_cena`, `desayuno_merienda`), número de recetas, con la columna `ok` según los mínimos de la spec (40 y 10).
+- Produces: `compilar(recetas: list[Receta], alimentos, kcal_100g, temporada_tabla) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]`: tablas `recetas` (una fila por receta válida: id, nombre, fuente, url, adaptada_de, raciones, activo_min, total_min, tiempo_estimado, nevera_dias, congelable, franjas, dietas, meses_amplia, meses_estricta, kcal_racion), `ingredientes` (receta_id, orden, texto, alimento_id, g_racion, g_min, g_max, papel, grupo_equiv, g_estimado) y `revision` (receta_id, nombre, problemas).
+- Produces: `cobertura(recetas_df) -> pd.DataFrame`: por dieta (`omnivora`, `vegetariana`, `vegana`, `sin_gluten`, `sin_lactosa`) × estación (invierno, primavera, verano, otoño, con la temporada estricta) × tipo (`comida_cena`, `desayuno_merienda`), número de recetas, con la columna `ok` según los mínimos de la spec (40 y 10).
 - Produces: `optidieta recetas [--n 1500] [--workers 4] [--limit 0] [--model haiku]`: descarga fuentes, preselecciona, normaliza en paralelo (como `cmd_etiquetas`), compila a `data/recetario.parquet`, `data/recetario_ingredientes.parquet`, escribe `data/revision_recetas/cola.csv`, e imprime la tabla de cobertura y el coste equivalente.
 - Produces: `optidieta recetas --muestra 30 --seed 0`: `data/revision_recetas/muestra.html` y `.csv` con N recetas válidas al azar (original y normalizada lado a lado; columnas `correcto`, `nota`) y, con `--resumen`, la tasa de error; reutiliza `auditoria.resumen` y `auditoria.puede_sobrescribir`.
 

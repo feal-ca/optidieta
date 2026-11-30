@@ -35,11 +35,22 @@ def test_integral_y_refinado_son_equivalentes():
 
 
 def test_temporada():
-    t = load_temporada(ROOT / "config" / "temporada.toml")
-    assert 7 in t[2234] and 1 not in t[2234]  # melón
-    assert 2421 not in t  # tomate: todo el año según el calendario del MAPA
-    assert all(m <= set(range(1, 13)) and m for m in t.values())
-    assert set(t) <= set(ALIMENTOS)
+    amplia = load_temporada(ROOT / "config" / "temporada.toml", "amplia")
+    estricta = load_temporada(ROOT / "config" / "temporada.toml", "estricta")
+    assert amplia[2234] == frozenset({5, 6, 7, 8, 9}) and estricta[2234] == frozenset({6, 7, 8})  # melón
+    assert 2421 not in amplia and 2421 not in estricta  # tomate: todo el año en los dos niveles
+    assert amplia[2378] == frozenset(range(1, 13)) and 5 not in estricta[2378]  # calabaza: en mayo, nivel menor
+    assert set(amplia) == set(estricta) <= set(ALIMENTOS)
+    assert all(estricta[k] <= amplia[k] for k in amplia)
+    with pytest.raises(ValueError):
+        load_temporada(ROOT / "config" / "temporada.toml", "media")
+
+
+def test_temporada_estricta_fuera_de_amplia(tmp_path):
+    f = tmp_path / "t.toml"
+    f.write_text("[meses]\n2234 = { amplia = [6, 7], estricta = [5] }\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="2234"):
+        load_temporada(f, "estricta")
 
 
 def test_medidas():
