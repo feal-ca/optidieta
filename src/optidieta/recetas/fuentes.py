@@ -388,6 +388,7 @@ def load_abuela(path: Path) -> list[RecetaBruta]:
 # ---------- preselección ----------
 
 MAX_MIN, MAX_INGREDIENTES, MAX_ING_POSTRE = 90, 15, 6
+FRANJAS_SIEMPRE = ("desayuno", "merienda")
 _POSTRE_ELABORADO = re.compile(r"harina|azucar|masa|hojaldre|bizcocho|galleta|chocolate|nata|mantequilla|"
                                r"gelatina|leche condensada|caramelo|levadura")
 
@@ -428,4 +429,7 @@ def preseleccionar(recetas: list[RecetaBruta], n: int) -> list[RecetaBruta]:
     mejores: dict[str, RecetaBruta] = {}
     for r in sorted(validas, key=orden):
         mejores.setdefault(_clave(r.nombre), r)
-    return sorted(mejores.values(), key=orden)[:n]
+    # los desayunos y meriendas van siempre (como la ASPCAT): son la parte del recetario con menos cobertura
+    siempre = [r for r in mejores.values() if r.franja_fuente in FRANJAS_SIEMPRE and not _es_aspcat(r)]
+    resto = [r for r in sorted(mejores.values(), key=orden) if r not in siempre]
+    return sorted(resto[:n] + siempre, key=orden)

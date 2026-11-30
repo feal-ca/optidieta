@@ -142,3 +142,11 @@ def test_tipo_de_plato_de_la_fuente():
     assert rs["abuela:17924"].tipo_fuente == "primero"  # Entrante
     assert rs["abuela:1117"].tipo_fuente == "desayuno"
     assert rs["abuela:1008"].tipo_fuente == ""  # Plato principal: único o segundo, lo decide el clasificador
+
+
+def test_preseleccion_incluye_siempre_desayunos():
+    rs = [bruta(f"abuela:{k}", f"Guiso {k}", valoracion=5.0) for k in range(5)] + \
+         [bruta("abuela:d", "Tostada con tomate", franja_fuente="desayuno", valoracion=3.0),
+          bruta("abuela:m", "Batido de plátano", franja_fuente="merienda", valoracion=3.0)]
+    ids = [r.id for r in preseleccionar(rs, 3)]
+    assert {"abuela:d", "abuela:m"} <= set(ids) and len(ids) == 3 + 2
