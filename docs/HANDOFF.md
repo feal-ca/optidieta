@@ -1,6 +1,8 @@
 # Handoff: Optidieta
 
-Estado a 2026-11-24. Repo en `~/optidieta`, rama `main`, con remoto privado en GitHub (`feal-ca/optidieta`). 132 tests en verde (`uv run pytest`); ruff y mypy limpios.
+Estado a 2026-11-30. Repo en `~/optidieta`, rama `poc` (sale de `main`), con remoto privado en GitHub (`feal-ca/optidieta`). 192 tests en verde (`uv run pytest`); ruff y mypy limpios.
+
+**Rumbo nuevo (2026-11-30):** el proyecto pasa a prueba de concepto académica: menú semanal con recetas, lista de la compra en envases y resumen nutricional para enseñar a un dietista. Diseño: `docs/superpowers/specs/2026-11-30-optidieta-poc-design.md`. Planes: `docs/superpowers/plans/`. Hecho: la capa de datos (abajo). Siguiente: el recetario.
 
 El trabajo del 2026-11-23 está en commits separados por tema. El 2026-11-24 se hizo una auditoría: escritura atómica en las cachés (`fsutil.write_atomic`), `load_state` acota los valores a los rangos de los widgets, la tabla del catálogo cambia de clave al filtrar, y ruff y mypy en el grupo dev.
 
@@ -97,6 +99,25 @@ La barra lateral elige qué minimizar: precio, peso de compra o número de alime
   - Un widget con `key` no se puede cambiar después de crearlo en la misma pasada: el clic en un nutriente se guarda en `_pick` y se aplica al selectbox en la siguiente.
   - Las tablas editables conservan ediciones entre reruns: se usan `editor_key()` y `reset_editors()`.
 - **Entorno:** `pkill -f "streamlit run app.py"` dentro de un comando que contenga ese texto se mata a sí mismo (sale con código 144); lánzalo en un comando aparte. `optidieta fetch` aparece como proceso `optidieta`, no `python`.
+
+## Capa de datos (2026-11-30)
+
+El catálogo cumple un contrato (`catalog_schema.py`; `build` aborta si no). Columnas nuevas:
+
+- Envase: `envase_g` (escurrido si la conserva lo da; huevos a 60 g), `envase_precio`, `envase_aprox`.
+- `grupo` AESAN, `contaminantes` (`arsenico_arroz`, `mercurio`), `alimento_id` (BEDCA), de `data/alimentos.csv`. Esa tabla la propone `scripts/proponer_alimentos.py` y se revisa a mano (`revisado = sí`).
+- `conservacion` y `vida_util_dias` por subcategoría (`config/conservacion.toml`).
+- `alergenos`, `trazas`, `alergenos_desconocidos`, `sin_gluten`, `sin_lactosa` (`allergens.py`). Un alérgeno no declarado cuenta como ausente (reglamento 1169/2011); los productos de un solo ingrediente (`un_ingrediente` en `config/subcategorias.toml`) heredan los de su alimento; las trazas excluyen para alergias y gluten, no para lactosa.
+- `s_<clave>`: procedencia de cada valor (`mercadona`, `off`, `bedca`, `bedca_mismo_nombre`, `usda`, `estimado`).
+- `tienda`, `precio_fecha`, `ingredientes`.
+
+Nutrientes nuevos de USDA SR Legacy (dominio público; `optidieta fetch --solo-usda`): ALA, ácido linoleico, vitamina K y colina. El emparejamiento BEDCA ↔ USDA está en `data/alimentos.csv` (`scripts/emparejar_usda.py` propone con `claude -p` + rapidfuzz; se revisó a mano). Cada objetivo de `targets_efsa.json` lleva su tipo EFSA (PRI, AI u otro). La colina es objetivo blando (`blando: true`, apagado en el LP diario): como mínimo estricto encarecía la vegana un 13 % y la llenaba de cebolla y coliflor. ALA, linoleico y vitamina K no cambian el coste.
+
+Subcategorías nuevas para recetas: especias, caldos, pan tostado y rallado, mermelada y miel, salazones, aceitunas, quesos en lonchas y rallados, yogur griego. Vinagre y tomate frito ya no se excluyen. Hoy entran 956 productos; 18 tienen alérgenos desconocidos.
+
+Auditoría: `scripts/auditar_catalogo.py --n 100 --seed 0` deja `data/auditoria/muestra.html` (foto + valores). **Pendiente de revisar por el usuario**; luego `--resumen` da la tasa de error para el informe del dietista.
+
+`probar_dietas.py` tras la capa de datos: omnívora 1,79 €/día, vegetariana 1,80, vegana no factible por vitamina D (antes 1,84 / 1,83; bajan por los productos nuevos).
 
 ## Pendiente
 
