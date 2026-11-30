@@ -43,7 +43,7 @@ El usuario quiere ir más allá de "la dieta más barata": la referencia académ
 - Las llamadas a modelos de lenguaje van por `claude -p` con la suscripción del usuario, como en `sources/etiqueta.py` (sin MCP, sin skills, `--json-schema`, caché por elemento). Nada de clave de API.
 - Tienda `bcn1` (Barcelona). Los precios cambian: el catálogo guarda la fecha de descarga y la app la muestra.
 - Licencias: BEDCA solo para uso educativo y no comercial sin autorización expresa, y prohíbe modificar sus valores; Mercadona limita el uso a fines personales; Open Food Facts es ODbL (atribución y compartir igual). CIQUAL 2025 (ANSES, licencia Etalab 2.0, 3.484 alimentos, 74 componentes) es el sustituto limpio si el proyecto deja de ser académico. El esquema debe permitir cambiar la tabla genérica sin tocar el resto.
-- Un plan semanal debe resolverse en menos de 60 s en el portátil del usuario.
+- Un plan semanal debe resolverse en menos de 5 s en el portátil del usuario (60 s como límite duro).
 
 ## Enfoques considerados
 
@@ -110,13 +110,13 @@ Los grupos de equivalentes son una tabla en `config/`, revisable, no algo que de
 
 Desayunos y meriendas: combinaciones sencillas (tostada con tomate y aceite, fruta y yogur, leche con cereales) que entran como recetas de tiempo casi nulo. Salen del mismo proceso o de una lista corta revisada.
 
-Objetivo de tamaño para la primera versión: unas 300 recetas válidas, con al menos 60 de la ASPCAT.
+Objetivo de tamaño: más que un número total importa la cobertura tras filtrar. Para cada dieta y restricción (omnívora, vegetariana, vegana, sin gluten, sin lactosa) y cada temporada debe haber al menos 40 recetas válidas de comida o cena y 10 de desayuno o merienda; con menos, la variedad y el coste empeoran. Se espera que eso pida entre 500 y 1.500 recetas normalizadas, con todas las de la ASPCAT que se puedan procesar. El recetario puede ser grande porque el modelo solo ve las 150 candidatas preseleccionadas. El proceso informa de la cobertura por filtro.
 
 ### 3. Modelo semanal
 
 Horizonte de 7 días con cuatro franjas por día. Todo el hogar come el mismo menú; la ración de cada persona es proporcional a su energía de referencia, así que lo que come cada uno es una fracción fija del total y los objetivos por persona siguen siendo lineales.
 
-Variables principales:
+Variables principales (la formulación conjunta; el apartado de rendimiento la parte en dos etapas: `y` y `c` son de la etapa de calendario, el resto de la de selección):
 
 - `y[r,d,f]` binaria: la receta r se sirve el día d en la franja f.
 - `c[r,d]` binaria: se cocina r el día d. Una cocción cubre servicios de r hasta `días en nevera` después (cocinar una vez para dos días). El tiempo activo cuenta solo al cocinar.
@@ -142,11 +142,23 @@ Explicaciones: fijadas las binarias de la solución, se resuelve el problema lin
 
 Si no hay solución: el LP elástico que ya existe se extiende para decir qué bloquea (presupuesto, tiempo, un nutriente) y cuánto faltaría.
 
-Rendimiento: antes de resolver se filtran las recetas por dieta, ingredientes vetados y temporada, y se limita el número de candidatas (unas 150). Holgura de optimalidad del 1–2 % y tiempo máximo de 60 s.
+Rendimiento (decidido por el usuario): menos de 5 s por plan como objetivo y 60 s como límite duro. *Decisión del diseñador:* para llegar a 5 s el modelo se resuelve en dos etapas en lugar de asignar cada receta a cada franja de golpe:
+
+1. Selección: qué recetas entran en la semana y cuántas raciones de cada una, con las cantidades ajustables, los productos, los envases, el presupuesto, los nutrientes semanales por persona, los grupos AESAN, los contaminantes y la variedad. Son unas pocas centenas de variables enteras.
+2. Calendario: reparte las raciones elegidas entre días y franjas respetando el tiempo de cocina de cada día, cocinar una vez para varios días, la energía diaria y la caducidad. Es un problema pequeño. Si no tiene solución, se añade un corte a la etapa 1 (por ejemplo, limitar las recetas largas) y se repite.
+
+Antes de resolver se filtran las recetas por dieta, ingredientes vetados y temporada, y se preseleccionan unas 150 candidatas. Holgura del 1–2 % y, al agotar el tiempo, la mejor solución encontrada. El plan de trabajo empieza el modelo con una prueba de rendimiento sobre datos reales para confirmar los 5 s antes de construir el resto encima.
 
 Valores por defecto del hogar: tiempo activo de 30 min entre semana y 60 min en fin de semana; despensa básica marcada (sal, aceite de oliva, pimienta, especias comunes), que no se compra esa semana pero sí cuenta en el coste por lo que se usa. Lo que no esté en despensa se compra.
 
-Restricciones de dieta (pedidas explícitamente por el usuario): vegetariana, vegana, sin gluten, sin lactosa, y alergias a frutos secos, huevo, pescado y marisco. Cada persona tiene las suyas. *Decisión del diseñador:* las comidas comunes respetan la unión de las restricciones del hogar (si uno es celíaco, la comida y la cena son sin gluten para todos); los añadidos por persona respetan solo las de esa persona. La compatibilidad se decide a dos niveles: la receta (sus alimentos genéricos) y el producto concreto (alérgenos e ingredientes de Mercadona: la avena o la salsa de soja pueden llevar gluten, hay leche sin lactosa). Un producto sin información de alérgenos no se usa para una persona con esa restricción.
+Restricciones de dieta (pedidas explícitamente por el usuario): vegetariana, vegana, sin gluten, sin lactosa, y alergias a frutos secos, huevo, pescado y marisco. Cada persona tiene las suyas. Se distinguen dos tipos (revisado con el usuario):
+
+- Estrictas: alergias, sin gluten, vegetariana y vegana. Las comidas comunes respetan la unión de las del hogar (si uno es celíaco, la comida y la cena son sin gluten para todos).
+- Adaptables: sin lactosa. La receta común se mantiene y la ración de esa persona usa la variante del producto (leche, yogur o queso sin lactosa). En el modelo es lineal: la parte de esa persona de cada ingrediente con lactosa se compra en un producto sin lactosa del mismo grupo de equivalentes.
+
+Los añadidos por persona respetan solo las restricciones de esa persona. Las variantes por persona para vegetarianos en un hogar omnívoro (lentejas en lugar de pollo solo para uno) quedan para después.
+
+Compatibilidad de productos (revisado con el usuario): el reglamento europeo 1169/2011 obliga a declarar los 14 alérgenos en la lista de ingredientes de todo producto envasado, así que un alérgeno no declarado se considera ausente. Un producto de un solo ingrediente (pollo, fruta, legumbre seca) se juzga por su alimento genérico. Las trazas ("puede contener") excluyen el producto para alergias y para celíacos, y no cuentan para la lactosa. Solo se excluye por falta de datos un producto compuesto que no tenga ni lista de ingredientes ni alérgenos.
 
 Objetivos por persona: `data/targets_efsa.json` hoy solo cubre adultos. Hay que añadir los valores de referencia EFSA para niños y adolescentes (desde 4 años) para el caso de la familia.
 
@@ -169,7 +181,7 @@ La app de Streamlit actual se retira cuando la nueva cubra estas pantallas. El g
 ### 5. Validación
 
 - Tests unitarios de cada módulo nuevo; el modelo semanal con catálogos y recetarios pequeños de prueba donde la solución se conoce.
-- Los casos de referencia (aprobados por el usuario) como test de extremo a extremo: se resuelven en menos de 60 s, cumplen todas las restricciones y su MEDAS queda registrada.
+- Los casos de referencia (aprobados por el usuario) como test de extremo a extremo: se resuelven en menos de 5 s, cumplen todas las restricciones y su MEDAS queda registrada.
 
   | Caso | Personas | Presupuesto semanal | Come en casa | Tiempo activo (laborable / fin de semana) |
   |---|---|---|---|---|
