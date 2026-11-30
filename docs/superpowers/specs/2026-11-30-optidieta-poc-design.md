@@ -138,6 +138,8 @@ Restricciones:
 
 Objetivo: minimizar el coste más una penalización pequeña por modificar recetas respecto a sus cantidades originales y por repetir. Con presupuesto dado, el usuario ve el plan más barato que cumple todo; si sobra presupuesto, la app lo dice. Un modo alternativo ("aprovecha el presupuesto") maximiza la variedad y el margen sobre los mínimos de los grupos AESAN con el coste como restricción; el constructor decide si entra en esta versión.
 
+Restricciones activables (pedido del usuario): cada bloque de restricciones se puede incluir o quitar de la optimización desde la app, con valores por defecto sensatos: cada nutriente por separado (mínimo y máximo, estricto o blando), los grupos AESAN (en bloque y uno a uno), los topes de contaminantes, el tiempo de cocina, la caducidad, la variedad y el presupuesto. El modelo recibe esa configuración como entrada; quitar un bloque no cambia la formulación del resto. El resumen dice qué se ha desactivado, para que un plan sin grupos AESAN no se presente como si los cumpliera.
+
 Explicaciones: fijadas las binarias de la solución, se resuelve el problema lineal restante y se leen los precios sombra (`marginals` de HiGHS) del presupuesto, de cada nutriente y de cada grupo: "cumplir la vitamina D te cuesta 0,40 € a la semana".
 
 Si no hay solución: el LP elástico que ya existe se extiende para decir qué bloquea (presupuesto, tiempo, un nutriente) y cuánto faltaría.
@@ -173,7 +175,7 @@ FastAPI, plantillas Jinja2, HTMX y CSS propio, pensada para el móvil. Estado en
 
 Pantallas:
 
-1. Hogar: personas (edad, sexo, peso opcional, actividad), dieta, alimentos vetados, despensa, tiempo de cocina, presupuesto semanal.
+1. Hogar: personas (edad, sexo, peso opcional, actividad), dieta, alimentos vetados, despensa, tiempo de cocina, presupuesto semanal. En un apartado "Ajustes avanzados", interruptores para cada bloque de restricciones (ver "Restricciones activables").
 2. Generar: lanza el cálculo en segundo plano y muestra el progreso.
 3. Semana: un día por tarjeta con sus cuatro franjas; cada receta con ración por persona, tiempo y las modificaciones aplicadas ("merluza → abadejo", "aceite 10 g").
 4. Receta: ingredientes en gramos para el hogar, pasos, fuente.
