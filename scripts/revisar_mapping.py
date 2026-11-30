@@ -58,8 +58,8 @@ EXCLUIR = (
 # Excepciones a EXCLUIR que piden las recetas (camino A del recetario, 2026-11-30).
 EXCEPCIONES = (
     r"salsa de soja|nata (fresca )?(para cocinar|liquida|para montar)|preparado de carne picada|"
-    r"masa (fresca )?(de )?hojaldre|limon exprimido|cacao soluble|cacao en polvo|fiambre de pavo|"
-    r"pechuga de pavo|jamon cocido|\btofu\b"
+    r"masa (fresca )?(de )?hojaldre|limon exprimido|cacao soluble|cacao en polvo|"
+    r"(fiambre|pechuga) de pavo(?!.*(marinad|adobad))|jamon cocido|\btofu\b"
 )
 
 Regla = tuple[tuple[int, ...] | None, str, str | None, dict[str, Any]]
@@ -373,12 +373,14 @@ R: list[Regla] = [
     ((116,), r"mostaza", "Mostaza", {}),
     ((116,), r".", X, {}),
     ((117,), r"salsa de soja|^soja", "Salsa de soja", {}),
+    ((117,), r"tomate frito", "Tomate frito", {}),
     ((117,), r".", X, {}),
     ((43, 51), r"chorizo", "Chorizo", {}),
     ((43,), r"morcilla", "Morcilla", {}),
     ((43,), r"salchicha|butifarra", "Salchicha fresca, cruda", {}),
     ((43,), r".", X, {}),
     ((48,), r"jamon cocido|cocido extra|paleta cocida", "Jamón cocido, categoría s/e", {}),
+    ((48,), r"muslo|longaniza|lomo", X, {}),
     ((48,), r"pavo|pollo", "Pavo, fiambre", {}),
     ((48,), r".", X, {}),
     ((50,), r"jamon|paleta", "Jamon serrano", {}),
@@ -394,6 +396,7 @@ R: list[Regla] = [
     ((169,), r"vino", "Vino tinto", {}),
     ((170,), r"vino", "Vino blanco", {}),
     ((169, 170), r".", X, {}),
+    ((86,), r"a la taza", X, {}),
     ((86,), r"cacao soluble|cacao en polvo", "Cacao en polvo, azucarado", {}),
     ((86,), r".", X, {}),
     ((142,), r"\btofu\b", "Tofu", {}),
