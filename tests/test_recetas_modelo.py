@@ -136,3 +136,12 @@ def test_primer_plato_ligero_es_valido():
     assert problemas(ensalada, ALIMENTOS, KCAL) == []  # 150 kcal… y con 5 g de aceite, 105
     ligera = lentejas(ingredientes=(ing("zanahoria", 2424, 150), ing("aceite", 2543, 5, "ajustable", 5, 15)))
     assert problemas(ligera, ALIMENTOS, KCAL) == []
+
+
+def test_energia_segun_tipo_de_plato():
+    ensalada = lentejas(ingredientes=(ing("zanahoria", 2424, 250),), tipo_plato="primero")  # 100 kcal
+    assert problemas(ensalada, ALIMENTOS, KCAL) == []
+    assert any("kcal" in p for p in problemas(dataclasses.replace(ensalada, tipo_plato="unico"), ALIMENTOS, KCAL))
+    postre = lentejas(ingredientes=(ing("zanahoria", 2424, 150),), tipo_plato="postre")  # 60 kcal, 150 g
+    assert problemas(postre, ALIMENTOS, KCAL) == []
+    assert any("tipo de plato" in p for p in problemas(lentejas(tipo_plato="entrante"), ALIMENTOS, KCAL))

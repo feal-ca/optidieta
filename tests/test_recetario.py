@@ -153,3 +153,8 @@ def test_normalizar_todas_para_tras_fallos_seguidos():
 
     rs, no_receta, fallos = normalizar_todas(list(range(30)), mezcla, workers=2, max_fallos_seguidos=5)
     assert (len(rs), no_receta, fallos) == (10, 10, 10)
+
+
+def test_compilar_lleva_tipo_de_plato():
+    rec, _, _ = comp([lentejas(tipo_plato="unico")])
+    assert list(rec.tipo_plato) == ["unico"]

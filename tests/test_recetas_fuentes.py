@@ -133,3 +133,12 @@ def test_preseleccion_filtros():
           bruta("abuela:ok", "Ensalada")]
     assert {r.id for r in preseleccionar(rs, 10)} == {"abuela:fruta", "aspcat:sinraciones", "abuela:ok"}
     assert [r.id for r in preseleccionar(rs, 1)] == ["aspcat:sinraciones"]
+
+
+def test_tipo_de_plato_de_la_fuente():
+    r = parse_canal_salut((FIX / "canalsalut_amanida.html").read_text(encoding="utf-8"), URL, "comida", "primero")
+    assert r.tipo_fuente == "primero"
+    rs = {r.id: r for r in load_abuela(FIX / "abuela_mini.csv")}
+    assert rs["abuela:17924"].tipo_fuente == "primero"  # Entrante
+    assert rs["abuela:1117"].tipo_fuente == "desayuno"
+    assert rs["abuela:1008"].tipo_fuente == ""  # Plato principal: único o segundo, lo decide el clasificador

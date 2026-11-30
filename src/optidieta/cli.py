@@ -268,6 +268,11 @@ def cmd_recetas(args) -> None:
         recetas, no_receta, fallos = rc.normalizar_todas(todo, one, args.workers)
     except RuntimeError as e:
         raise SystemExit(str(e)) from e
+    from dataclasses import replace
+
+    from optidieta.recetas.clasificar import clasificar
+    tipos = clasificar(recetas, {b.id: b.tipo_fuente for b in todo}, p["recetas_raw"] / "tipos", model=args.model)
+    recetas = [replace(r, tipo_plato=tipos[r.id]) for r in recetas]
     coste = sum(json.loads(cache_path(norm_dir, b.id).read_text(encoding="utf-8")).get("coste_usd") or 0
                 for b in todo if cache_path(norm_dir, b.id).exists())
     rec, ing, rev = rc.compilar(sorted(recetas, key=lambda r: r.id), alimentos,
@@ -283,6 +288,9 @@ def cmd_recetas(args) -> None:
     cob = rc.cobertura(rec)
     print(cob.pivot_table(index=["dieta", "tipo"], columns="estacion", values="recetas").to_string())
     print(f"Celdas bajo el mínimo: {int((~cob.ok).sum())} de {len(cob)}")
+    if len(rec):
+        print("Por tipo de plato: " + ", ".join(f"{t or 'sin tipo'} {n}"
+                                               for t, n in rec.tipo_plato.value_counts().items()))
     if len(faltan):
         print("Alimentos que faltan (recetas): " + ", ".join(f"{a} ({n})" for a, n in faltan.head(15).values))
     print(f"Válidas: {len(rec)} · en revisión: {len(rev)} · no son receta: {no_receta} · fallos: {fallos} · "

@@ -13,6 +13,11 @@ KCAL_PRINCIPAL = (80.0, 1000.0)  # 80: un primer plato de ensalada, que en el me
 KCAL_LIGERA = (50.0, 600.0)
 GRAMOS_PRINCIPAL = (100.0, 900.0)
 MAX_MIN = 600
+TIPOS_PLATO = ("primero", "segundo", "unico", "guarnicion", "postre", "desayuno")
+# energía (kcal) y gramos por ración admitidos según el tipo de plato; sin tipo, según la franja
+KCAL_TIPO = {"primero": (80.0, 600.0), "segundo": (120.0, 800.0), "unico": (300.0, 1000.0),
+             "guarnicion": (30.0, 400.0), "postre": (40.0, 400.0), "desayuno": (50.0, 600.0)}
+GRAMOS_TIPO = {"primero": (100.0, 700.0), "segundo": (80.0, 600.0), "unico": (150.0, 900.0)}
 
 
 @dataclass(frozen=True)
@@ -45,6 +50,7 @@ class Receta:
     nevera_dias: int
     congelable: bool
     franjas: frozenset[str]
+    tipo_plato: str = ""  # uno de TIPOS_PLATO; vacío hasta clasificarla
 
 
 def rango_por_defecto(papel: str, grupo: str, g: float) -> tuple[float, float]:
@@ -98,10 +104,17 @@ def problemas(r: Receta, alimentos: Mapping[int, Alimento], kcal_100g: Mapping[i
                 out.append(f"{nombre}: el alimento {i.alimento_id} no está en el grupo {i.grupo_equiv}")
         kcal += i.g_racion * kcal_100g.get(i.alimento_id, 0.0) / 100
         gramos += i.g_racion
+    if r.tipo_plato and r.tipo_plato not in TIPOS_PLATO:
+        out.append(f"tipo de plato no válido: {r.tipo_plato!r}")
     if r.ingredientes and r.franjas:
-        lo, hi = KCAL_PRINCIPAL if es_principal(r.franjas) else KCAL_LIGERA
+        if r.tipo_plato in KCAL_TIPO:
+            lo, hi = KCAL_TIPO[r.tipo_plato]
+            g_rango = GRAMOS_TIPO.get(r.tipo_plato)
+        else:
+            lo, hi = KCAL_PRINCIPAL if es_principal(r.franjas) else KCAL_LIGERA
+            g_rango = GRAMOS_PRINCIPAL if es_principal(r.franjas) else None
         if not lo <= kcal <= hi:
             out.append(f"energía por ración {kcal:.0f} kcal fuera de [{lo:g}, {hi:g}]")
-        if es_principal(r.franjas) and not GRAMOS_PRINCIPAL[0] <= gramos <= GRAMOS_PRINCIPAL[1]:
-            out.append(f"{gramos:.0f} gramos por ración fuera de [{GRAMOS_PRINCIPAL[0]:g}, {GRAMOS_PRINCIPAL[1]:g}]")
+        if g_rango and not g_rango[0] <= gramos <= g_rango[1]:
+            out.append(f"{gramos:.0f} gramos por ración fuera de [{g_rango[0]:g}, {g_rango[1]:g}]")
     return out

@@ -20,8 +20,8 @@ from optidieta.fsutil import write_atomic
 from optidieta.textutil import norm
 
 CANAL_SALUT = "https://canalsalut.gencat.cat"
-SECCIONES = {  # sección de Canal Salut → franja de la fuente
-    "primers-plats": "comida", "segons-plats": "comida", "postres": "merienda",
+SECCIONES = {  # sección de Canal Salut → (franja, tipo de plato)
+    "primers-plats": ("comida", "primero"), "segons-plats": ("comida", "segundo"), "postres": ("merienda", "postre"),
 }
 SECCION_URL = CANAL_SALUT + "/ca/vida-saludable/alimentacio/receptes-saludables/{}/"
 _UA = {"User-Agent": "Mozilla/5.0 (optidieta; recetario académico)"}
@@ -54,6 +54,7 @@ class RecetaBruta:
     duracion_min: int | None
     franja_fuente: str
     valoracion: float | None
+    tipo_fuente: str = ""  # tipo de plato si la fuente lo dice (sección, "Entrante"…)
 
 
 def slug(s: str) -> str:
@@ -131,7 +132,7 @@ def _raciones(texto: str) -> int | None:
     return int(n) if n.isdigit() else _NUMEROS[n]
 
 
-def parse_canal_salut(page: str, url: str, franja: str = "") -> RecetaBruta:
+def parse_canal_salut(page: str, url: str, franja: str = "", tipo_plato: str = "") -> RecetaBruta:
     p = _Cuerpo()
     p.feed(page)
     nombre = " ".join(p.titulo.split())
@@ -158,13 +159,14 @@ def parse_canal_salut(page: str, url: str, franja: str = "") -> RecetaBruta:
             pasos.append(texto)
     return RecetaBruta(id=f"aspcat:{url.rstrip('/').rsplit('/', 1)[-1]}", fuente="canalsalut", url=url,
                        adaptada_de="ASPCAT", nombre=nombre, raciones=raciones, ingredientes=tuple(ingredientes),
-                       pasos=tuple(pasos), duracion_min=None, franja_fuente=franja, valoracion=None)
+                       pasos=tuple(pasos), duracion_min=None, franja_fuente=franja, valoracion=None,
+                       tipo_fuente=tipo_plato)
 
 
-def canal_salut_enlaces(session=None) -> list[tuple[str, str]]:
-    """(url, franja) de las recetas de las tres secciones de Canal Salut."""
+def canal_salut_enlaces(session=None) -> list[tuple[str, tuple[str, str]]]:
+    """(url, (franja, tipo de plato)) de las recetas de las tres secciones de Canal Salut."""
     s = session or requests
-    out: dict[str, str] = {}
+    out: dict[str, tuple[str, str]] = {}
     for seccion, franja in SECCIONES.items():
         r = s.get(SECCION_URL.format(seccion), headers=_UA, timeout=60)
         r.raise_for_status()
@@ -185,7 +187,7 @@ def fetch_canal_salut(cache_dir: Path, session=None, delay: float = 1.0) -> list
             r.raise_for_status()
             write_atomic(f, r.content)
             time.sleep(delay)
-        out.append(parse_canal_salut(f.read_text(encoding="utf-8"), url, franja))
+        out.append(parse_canal_salut(f.read_text(encoding="utf-8"), url, *franja))
     return out
 
 
@@ -292,6 +294,8 @@ def fetch_recetarios(cache_dir: Path, run=run_claude, model: str = "haiku", sess
 # ---------- RecetasDeLaAbuela ----------
 
 ABUELA_URL = "https://huggingface.co/datasets/somosnlp/RecetasDeLaAbuela/resolve/main/recetasdelaabuela.csv"
+_TIPO_TIEMPO = {"entrante": "primero", "acompanamiento": "guarnicion", "postre": "postre", "desayuno": "desayuno",
+                "merienda": "desayuno"}  # "plato principal" y "cena": único o segundo, lo decide el clasificador
 _TIEMPO = {"desayuno": "desayuno", "merienda": "merienda", "plato principal": "comida", "entrante": "comida",
            "acompanamiento": "comida", "cena": "comida", "postre": "postre"}
 # valoración ajustada: media bayesiana con 3 votos ficticios de 4,0 (un 5 con un voto no gana a un 4,7 con 30)
@@ -376,7 +380,8 @@ def load_abuela(path: Path) -> list[RecetaBruta]:
             nombre=" ".join(r["Nombre"].split()), raciones=_raciones_abuela(r["Comensales"], r["Porciones"]),
             ingredientes=tuple(ing if ing is not None else _partir_comas(r["Ingredientes"])),
             pasos=tuple(_pasos(r["Pasos"])), duracion_min=duracion_min(r["Duracion"]),
-            franja_fuente=_TIEMPO.get(norm(r["Tiempo"]), ""), valoracion=_valoracion(r["Valoracion y Votos"])))
+            franja_fuente=_TIEMPO.get(norm(r["Tiempo"]), ""), valoracion=_valoracion(r["Valoracion y Votos"]),
+            tipo_fuente=_TIPO_TIEMPO.get(norm(r["Tiempo"]), "")))
     return out
 
 
