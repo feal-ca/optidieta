@@ -1,7 +1,14 @@
 import json
 from pathlib import Path
 
-from optidieta.recetas.fuentes import RecetaBruta, parse_canal_salut, trocear_recetario
+from optidieta.recetas.fuentes import (
+    RecetaBruta,
+    duracion_min,
+    load_abuela,
+    parse_canal_salut,
+    preseleccionar,
+    trocear_recetario,
+)
 
 FIX = Path(__file__).parent / "fixtures"
 URL = "https://canalsalut.gencat.cat/ca/detalls/article/amanida-escarola-magrana-pinyons-00001"
@@ -72,3 +79,57 @@ def test_raciones_en_palabras():
     for texto, n in [("INGREDIENTS PER A DUES-TRES PERSONES", 2), ("INGREDIENTS PER A QUATRE PERSONES", 4),
                      ("Ingredients per a 6 racions", 6), ("Ingredients (per a 2-3 persones)", 2)]:
         assert parse_canal_salut(html.replace("Ingredients per a 4 persones", texto), URL).raciones == n
+
+
+# ---------- RecetasDeLaAbuela y preselección ----------
+
+def test_load_abuela():
+    rs = {r.id: r for r in load_abuela(FIX / "abuela_mini.csv")}
+    assert set(rs) == {"abuela:1008", "abuela:1", "abuela:8088", "abuela:1117", "abuela:2", "abuela:17924",
+                       "abuela:18012"}  # solo España
+    tarta = rs["abuela:1008"]
+    assert tarta.duracion_min == 90 and tarta.raciones == 4 and tarta.franja_fuente == "comida"
+    assert tarta.ingredientes[1] == "300 gramos de suprema de pollo" and tarta.pasos[0].startswith("Limpia")
+    assert tarta.fuente == "abuela" and tarta.adaptada_de == "" and tarta.url.startswith("https://")
+    ber = rs["abuela:1"]
+    assert ber.duracion_min == 45 and ber.raciones == 4 and ber.franja_fuente == ""
+    assert ber.ingredientes[-1] == "Aceite y sal" and ber.pasos[1] == "Lava toda la verdura y córtala en dados."
+    assert rs["abuela:1117"].franja_fuente == "desayuno" and rs["abuela:1117"].duracion_min == 30
+    assert rs["abuela:8088"].duracion_min is None and rs["abuela:8088"].valoracion is not None
+    assert "400 g de carne picada (mitad ternera, mitad cerdo)" in rs["abuela:2"].ingredientes
+
+
+def test_duracion():
+    assert [duracion_min(s) for s in ("1h 30m", "45 min", "30m", "1 h 20 m", "24h", "", "rápido")] == \
+        [90, 45, 30, 80, 1440, None, None]
+
+
+def bruta(id_, nombre, **kw):
+    base = dict(id=id_, fuente="abuela", url="", adaptada_de="", nombre=nombre, raciones=4,
+                ingredientes=("a", "b", "c"), pasos=("x",), duracion_min=30, franja_fuente="comida", valoracion=4.0)
+    base.update(kw)
+    return RecetaBruta(**base)
+
+
+def test_preseleccion_duplicados():
+    rs = [bruta("abuela:1", "Lentejas estofadas", valoracion=4.9),
+          bruta("aspcat:lentejas", "Lentejas  estofadas", fuente="canalsalut", adaptada_de="ASPCAT",
+                duracion_min=None, valoracion=None),
+          bruta("abuela:2", "Alcachofas con almejas", valoracion=3.0),
+          bruta("abuela:3", "alcachofas con almejas", valoracion=4.5)]
+    ids = [r.id for r in preseleccionar(rs, 10)]
+    assert ids == ["aspcat:lentejas", "abuela:3"]  # ASPCAT primero; del duplicado, la mejor valorada
+
+
+def test_preseleccion_filtros():
+    rs = [bruta("abuela:largo", "Cocido", duracion_min=120),
+          bruta("abuela:muchos", "Paella", ingredientes=tuple("i" * 20)),
+          bruta("abuela:sindatos", "Sopa", duracion_min=None, raciones=None),
+          bruta("abuela:tarta", "Tarta de queso", franja_fuente="postre", ingredientes=("queso", "harina", "azúcar")),
+          bruta("abuela:fruta", "Macedonia", franja_fuente="postre", ingredientes=("naranja", "plátano", "kiwi")),
+          bruta("aspcat:sinraciones", "Crema de carbassa", fuente="canalsalut", adaptada_de="ASPCAT",
+                duracion_min=None, raciones=None, valoracion=None),
+          bruta("aspcat:vacia", "Daus gelats", fuente="canalsalut", adaptada_de="ASPCAT", ingredientes=()),
+          bruta("abuela:ok", "Ensalada")]
+    assert {r.id for r in preseleccionar(rs, 10)} == {"abuela:fruta", "aspcat:sinraciones", "abuela:ok"}
+    assert [r.id for r in preseleccionar(rs, 1)] == ["aspcat:sinraciones"]

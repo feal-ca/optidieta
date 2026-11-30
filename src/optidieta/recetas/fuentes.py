@@ -287,3 +287,138 @@ def fetch_recetarios(cache_dir: Path, run=run_claude, model: str = "haiku", sess
             subprocess.run(["pdftotext", "-layout", str(pdf), str(txt)], check=True, capture_output=True)
         out += trocear_recetario(txt.read_text(encoding="utf-8"), nombre, cache / "trozos", run=run, model=model)
     return out
+
+
+# ---------- RecetasDeLaAbuela ----------
+
+ABUELA_URL = "https://huggingface.co/datasets/somosnlp/RecetasDeLaAbuela/resolve/main/recetasdelaabuela.csv"
+_TIEMPO = {"desayuno": "desayuno", "merienda": "merienda", "plato principal": "comida", "entrante": "comida",
+           "acompanamiento": "comida", "cena": "comida", "postre": "postre"}
+# valoración ajustada: media bayesiana con 3 votos ficticios de 4,0 (un 5 con un voto no gana a un 4,7 con 30)
+_PRIOR_VOTOS, _PRIOR_MEDIA = 3, 4.0
+
+
+def fetch_abuela(cache_dir: Path, session=None) -> Path:
+    f = Path(cache_dir) / "abuela.csv"
+    if not f.exists():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        r = (session or requests).get(ABUELA_URL, timeout=300)
+        r.raise_for_status()
+        write_atomic(f, r.content)
+    return f
+
+
+def duracion_min(s: str) -> int | None:
+    m = re.fullmatch(r"\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*m(?:in)?)?\s*", s or "")
+    if not m or not (m.group(1) or m.group(2)):
+        return None
+    return int(m.group(1) or 0) * 60 + int(m.group(2) or 0)
+
+
+def _partir_comas(s: str) -> list[str]:
+    """Parte por comas que no estén entre paréntesis."""
+    out, buf, nivel = [], [], 0
+    for c in s:
+        nivel += (c == "(") - (c == ")")
+        if c == "," and nivel <= 0:
+            out.append("".join(buf))
+            buf = []
+        else:
+            buf.append(c)
+    out.append("".join(buf))
+    return [" ".join(x.split()) for x in out if x.strip()]
+
+
+def _lista(s: str) -> list[str] | None:
+    """Elementos de una lista escrita como literal de Python ("['a', 'b']"); None si no lo es."""
+    if not s.lstrip().startswith("["):
+        return None
+    items = re.findall(r"""'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)\"""", s)
+    return [" ".join((a or b).replace("\\'", "'").split()) for a, b in items if (a or b).strip()]
+
+
+def _pasos(s: str) -> list[str]:
+    lista = _lista(s)
+    if lista is not None:
+        return [re.sub(r"^\d+\s*[.-]?\s*", "", p) for p in lista]
+    partes = re.split(r"(?:^|,)\s*Paso\s+\d+\s*[.:-]?\s*", s)
+    return [" ".join(p.split()).rstrip(",").strip() for p in partes if p.strip(" ,")]
+
+
+def _raciones_abuela(comensales: str, porciones: str) -> int | None:
+    for s in (comensales, porciones):
+        m = re.fullmatch(r"\s*(\d+)(?:\s*comensal(?:es)?)?\s*", s or "")
+        if m:
+            return int(m.group(1))
+    return None
+
+
+def _valoracion(s: str) -> float | None:
+    m = re.search(r"([\d,.]+)\s*\((\d+)\s*voto", s or "")
+    if not m:
+        return None
+    media, votos = float(m.group(1).replace(",", ".")), int(m.group(2))
+    return (media * votos + _PRIOR_MEDIA * _PRIOR_VOTOS) / (votos + _PRIOR_VOTOS)
+
+
+def load_abuela(path: Path) -> list[RecetaBruta]:
+    import pandas as pd
+
+    d = pd.read_csv(path, dtype=str, keep_default_na=False)
+    d = d[d["Pais"].str.strip() == "España"]
+    out = []
+    for r in d.to_dict("records"):
+        ing = _lista(r["Ingredientes"])
+        out.append(RecetaBruta(
+            id=f"abuela:{r['Id']}", fuente="abuela", url=r["URL"], adaptada_de="",
+            nombre=" ".join(r["Nombre"].split()), raciones=_raciones_abuela(r["Comensales"], r["Porciones"]),
+            ingredientes=tuple(ing if ing is not None else _partir_comas(r["Ingredientes"])),
+            pasos=tuple(_pasos(r["Pasos"])), duracion_min=duracion_min(r["Duracion"]),
+            franja_fuente=_TIEMPO.get(norm(r["Tiempo"]), ""), valoracion=_valoracion(r["Valoracion y Votos"])))
+    return out
+
+
+# ---------- preselección ----------
+
+MAX_MIN, MAX_INGREDIENTES, MAX_ING_POSTRE = 90, 15, 6
+_POSTRE_ELABORADO = re.compile(r"harina|azucar|masa|hojaldre|bizcocho|galleta|chocolate|nata|mantequilla|"
+                               r"gelatina|leche condensada|caramelo|levadura")
+
+
+def _es_aspcat(r: RecetaBruta) -> bool:
+    return bool(r.adaptada_de)
+
+
+def _postre_sencillo(r: RecetaBruta) -> bool:
+    return len(r.ingredientes) <= MAX_ING_POSTRE and not any(_POSTRE_ELABORADO.search(norm(i))
+                                                             for i in r.ingredientes)
+
+
+def _clave(nombre: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", norm(nombre)).strip()
+
+
+def preseleccionar(recetas: list[RecetaBruta], n: int) -> list[RecetaBruta]:
+    """Las de la ASPCAT van todas (si tienen ingredientes y pasos) y primero; las demás pasan filtros de tiempo,
+    tamaño y postres, y se ordenan por valoración. Duplicados por nombre: gana la ASPCAT (la de Canal Salut
+    antes que la de un recetario), luego la mejor valorada."""
+    validas = []
+    for r in recetas:
+        if not r.ingredientes or not r.pasos:
+            continue
+        if not _es_aspcat(r):
+            if r.duracion_min is not None and r.duracion_min > MAX_MIN:
+                continue
+            if len(r.ingredientes) > MAX_INGREDIENTES or (r.duracion_min is None and r.raciones is None):
+                continue
+            if r.franja_fuente == "postre" and not _postre_sencillo(r):
+                continue
+        validas.append(r)
+
+    def orden(r: RecetaBruta) -> tuple:
+        return (not _es_aspcat(r), r.fuente != "canalsalut", -(r.valoracion or _PRIOR_MEDIA), r.id)
+
+    mejores: dict[str, RecetaBruta] = {}
+    for r in sorted(validas, key=orden):
+        mejores.setdefault(_clave(r.nombre), r)
+    return sorted(mejores.values(), key=orden)[:n]
