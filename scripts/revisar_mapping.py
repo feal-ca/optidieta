@@ -39,13 +39,13 @@ EXCLUIR = (
     r"preparado de coco|bechamel|"
     r"postre lacteo|kefir|yogur (con frutas|cremoso|sabor|sabores)|postre de soja (con caramelo|sabor)|postre de coco|"
     r"aliño|alino|bebida aromatizada|crema de vinagre|reduccion|preparado para ahumar|sal de ajo|sal de frutas|"
-    r"bicarbonato|vinagre|limon exprimido|"
+    r"bicarbonato|limon exprimido|"
     r"cous cous|arroz cocido|quinoa cocida|"
     r"salsa|en tinta|escabeche|rellenos|al ajillo|con pimientos del piquillo|picantes|"
-    r"fritada|tomate frito|para untar|tomate seco|"
+    r"fritada|para untar|tomate seco|"
     r"bolsita|papilla|cabello de angel hida|caramelizada|chucrut|dulce de membrillo|ensalada china|"
     r"agridulce|almibar|postre de manzana|verduras asadas|macedonia de verduras|"
-    r"frito|fritas|frita|tostad[oa]s? con sal|gigante con sal|\bsalad[oa]s?\b|aguasal|girasol barbacoa|sabores a barbacoa|tex-mex|twist|sabor ahumado|rodeo|rumba|combinado|"
+    r"(?<!tomate )frito|fritas|frita|tostad[oa]s? con sal|gigante con sal|\bsalad[oa]s?\b|aguasal|girasol barbacoa|sabores a barbacoa|tex-mex|twist|sabor ahumado|rodeo|rumba|combinado|"
     r"cocktail de fruta|palomitas|pan de higo|peladillas|cacahuete en polvo|deshidratad|"
     r"a la crema|ensaladilla|gyozas|relleno fajitas|rollitos|salteado de (gambas|patata|pollo)|prefritas|"
     r"patatas fritas|pisto|menestra|parrillada|wok|mix frutas pink|"
@@ -145,6 +145,7 @@ R: list[Regla] = [
     # ---- Tomate (126) ----
     ((126,), r"tomate (entero|triturado|troceado|tamizado)", "Tomate, maduro, pelado y triturado, enlatado", {}),
     ((126,), r"doble concentrado", X, {}),
+    ((126,), r"tomate frito", "Tomate frito", {}),
     # ---- Legumbres, arroz, pasta, harinas, cereales ----
     ((121,), r"lenteja cocida", "Lenteja, en conserva", {}),
     ((121,), r"lenteja", "Lenteja, seca, cruda", {}),
@@ -281,6 +282,81 @@ R: list[Regla] = [
     ((133,), r"orejon", X, {}),
     ((133,), r"pasas", "Uva pasa", {}),
     ((133,), r"maiz palomitas", "Maíz, crudo", {}),
+    # ---- Vinagre (112), para las recetas ----
+    ((112,), r"vinagre (de )?(vino|jerez)", "Vinagre de vino", {}),
+    ((112,), r"vinagre (de )?manzana", "Vinagre de manzana", {}),
+    ((112,), r"vinagre balsamico", "Vinagre balsámico", {}),
+    ((112,), r"vinagre", "Vinagre de vino", {}),
+    # ---- Salazones y ahumados (36) ----
+    ((36,), r"anchoa", "Anchoas en aceite vegetal", {}),
+    ((36,), r"salmon ahumado", "Salmón ahumado", {}),
+    ((36,), r"bacalao ahumado", "Bacalao, ahumado", {}),
+    ((36,), r"bacalao", "Bacalao, salado, remojado, crudo", {}),
+    ((36,), r"sardina", "Sardina, enlatada, en aceite, escurrida", {}),
+    ((36,), r"boquerones|caviar", X, {}),
+    # ---- Queso lonchas, rallado y porciones (56) ----
+    ((56,), r"polvo", "Queso parmesano", {}),
+    ((56,), r"porciones|babybel|vaca que rie|fundido", "Queso en porciones", {}),
+    ((56,), r"rallado", "Queso rallado, genérico", {}),
+    ((56,), r"cheddar", "Queso cheddar", {}),
+    ((56,), r"edam", "Queso edam", {}),
+    ((56,), r"emmental", "Queso emmental", {}),
+    ((56,), r"gouda", "Queso Gouda", {}),
+    ((56,), r"mozzarella", "Queso mozzarella", {}),
+    ((56,), r"cabra", "Queso cabra, curado", {}),
+    ((56,), r"oveja", "Queso curado, genérico", {}),
+    ((56,), r"semicurado", "Queso semicurado, genérico", {}),
+    ((56,), r"tierno|cremoso|sin lactosa", "Queso tierno, genérico", {}),
+    # ---- Pan tostado y rallado (62) ----
+    ((62,), r"tartaleta|volovan|crujiente|con tomate|pasas", X, {}),
+    ((62,), r"pan rallado", "Pan rallado", {}),
+    ((62,), r"integral", "Pan tostado integral", {}),
+    ((62,), r"cracker", "Galleta salada", {}),
+    ((62,), r"tostad|biscote|panecillo|pan de fibra", "Pan tostado", {}),
+    # ---- Mermelada y miel (90) ----
+    ((90,), r"0% azucares", "Confitura, frutas s/e, baja en calorías", {}),
+    ((90,), r"miel", "Miel", {}),
+    ((90,), r"tomate", X, {}),
+    ((90,), r"albaricoque", "Mermelada de albaricoque", {}),
+    ((90,), r"ciruela", "Mermelada de ciruela", {}),
+    ((90,), r"frambuesa", "Mermelada de frambuesa", {}),
+    ((90,), r"naranja", "Mermelada de naranja", {}),
+    ((90,), r"melocoton", "Mermelada de albaricoque y melocotón", {}),
+    ((90,), r"mermelada", "Mermelada de fresa", {}),
+    # ---- Yogures griegos (109) ----
+    ((109,), r"con fresa|con mango|sabor|stracciatella", X, {}),
+    ((109,), r"griego", "Yogur griego", {}),
+    # ---- Especias (115) ----
+    ((115,), r"anis|clavo|curcuma|colorante|sazonador|picada", X, {}),
+    ((115,), r"pinon", "Piñon", {}),
+    ((115,), r"ajo|cebolla en polvo", "Ajo, en polvo", {}),
+    ((115,), r"albahaca", "Albahaca", {}),
+    ((115,), r"azafran", "Azafrán", {}),
+    ((115,), r"canela", "Canela, en polvo", {}),
+    ((115,), r"cayena", "Guindilla, en polvo", {}),
+    ((115,), r"comino", "Comino", {}),
+    ((115,), r"curry", "Curry", {}),
+    ((115,), r"laurel", "Laurel, hoja", {}),
+    ((115,), r"jengibre", "Jengibre", {}),
+    ((115,), r"pimienta blanca", "Pimienta, blanca", {}),
+    ((115,), r"pimienta", "Pimienta, negra", {}),
+    ((115,), r"nuez moscada", "Nuez moscada", {}),
+    ((115,), r"oregano", "Orégano, seco", {}),
+    ((115,), r"perejil|cilantro|eneldo", "Perejil, fresco", {}),
+    ((115,), r"pimenton|nora|pimientos secos", "Pimentón, en polvo", {}),
+    ((115,), r"romero", "Romero", {}),
+    ((115,), r"tomillo", "Tomillo, seco", {}),
+    # ---- Sopa y caldo (129) ----
+    ((129,), r"sopa", X, {}),
+    ((129,), r"pastilla", "Cubito de caldo", {}),
+    ((129,), r"caldo|fumet", "Caldo vegetal", {}),
+    # ---- Aceitunas y encurtidos (135) ----
+    ((135,), r"banderilla|picadillo|ajos|mix|cebollitas|piparra", X, {}),
+    ((135,), r"aceitunas negras", "Aceituna negra, con hueso", {}),
+    ((135,), r"aceituna", "Aceituna", {}),
+    ((135,), r"alcaparra", "Alcaparra", {}),
+    ((135,), r"altramuz|altramuces", "Altramuz", {}),
+    ((135,), r"pepinillo", "Pepinillos en vinagre", {}),
 ]
 
 

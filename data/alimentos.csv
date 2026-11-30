@@ -3,14 +3,21 @@ bedca_id;bedca_nombre;grupo;alergenos;contaminantes;usda_fdc_id;usda_desc;revisa
 2541;Aceite de girasol;otra_grasa;;;172338;Oil, sunflower, high oleic (70% and over);sí
 2543;Aceite de oliva;aceite_oliva;;;171413;Oil, olive, salad or cooking;sí
 2544;Aceite de oliva virgen extra;aceite_oliva;;;171413;Oil, olive, salad or cooking;sí
+1619;Aceituna;otro;;;169094;Olives, ripe, canned (small-extra large);sí
+1194;Aceituna negra, con hueso;otro;;;169094;Olives, ripe, canned (small-extra large);sí
 2212;Acelga, cruda;verdura;;;169991;Chard, swiss, raw;sí
 1623;Aguacate;fruta;;;171705;Avocados, raw, all commercial varieties;sí
 2361;Ajo;condimento;;;169230;Garlic, raw;sí
+2573;Ajo, en polvo;condimento;;;171325;Spices, garlic powder;sí
+1867;Albahaca;condimento;;;171317;Spices, basil, dried;sí
 1176;Alcachofa, cruda;verdura;;;169205;Artichokes, (globe or french), raw;sí
-1626;Almeja;marisco;moluscos;;174214;Mollusks, clam, mixed species, raw;sí
+1826;Alcaparra;condimento;;;172238;Capers, canned;sí
+2640;Almeja;marisco;moluscos;;174214;Mollusks, clam, mixed species, raw;sí
 896;Almendra, cruda;fruto_seco;frutos_cascara;;170567;Nuts, almonds;sí
+2036;Altramuz;legumbre;;;172423;Lupins, mature seeds, raw;sí
 898;Alubia blanca, en conserva;legumbre;;;175204;Beans, white, mature seeds, canned;sí
-1458;Anacardo, crudo;fruto_seco;frutos_cascara;;170162;Nuts, cashew nuts, raw;sí
+922;Anacardo, crudo;fruto_seco;frutos_cascara;;170162;Nuts, cashew nuts, raw;sí
+1628;Anchoas en aceite vegetal;pescado;pescado;;174183;Fish, anchovy, european, canned in oil, drained solids;sí
 2366;Apio, crudo;verdura;apio;;169988;Celery, raw;sí
 2011;Arandano;fruta;;;171711;Blueberries, raw;sí
 1630;Arroz;cereal_refinado;;arsenico_arroz;168877;Rice, white, long-grain, regular, raw, enriched;sí
@@ -19,43 +26,54 @@ bedca_id;bedca_nombre;grupo;alergenos;contaminantes;usda_fdc_id;usda_desc;revisa
 2134;Atún, crudo;pescado;pescado;;175159;Fish, tuna, fresh, yellowfin, raw;sí
 1633;Avellana;fruto_seco;frutos_cascara;;170581;Nuts, hazelnuts or filberts;sí
 1010;Avena, cruda;cereal_integral;gluten;;169705;Oats (Includes foods for USDA's Food Distribution Program);sí
+2475;Azafrán;condimento;;;170934;Spices, saffron;sí
 2642;Azúcar blanca;dulce;;;169655;Sugars, granulated;sí
 1221;Azúcar moreno;dulce;;;168833;Sugars, brown;sí
+745;Bacalao, ahumado;pescado;pescado;;171955;Fish, cod, Atlantic, raw;sí
 2302;Bacalao, crudo;pescado;pescado;;171955;Fish, cod, Atlantic, raw;sí
+797;Bacalao, salado, remojado, crudo;pescado;pescado;;171955;Fish, cod, Atlantic, raw;sí
 70;Batata, cruda;tuberculo;;;168482;Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program);sí
 2491;Bebida de soja;lacteo;soja;;172446;Soymilk, original and vanilla, unfortified;sí
 2370;Berenjena;verdura;;;169228;Eggplant, raw;sí
 388;Brocoli, crudo;verdura;;;170379;Broccoli, raw;sí
 805;Caballa, enlatada en aceite, escurrida;pescado;pescado;;175121;Fish, mackerel, jack, canned, drained solids;sí
-1238;Cacahuete, crudo, con cáscara;fruto_seco;cacahuete;;172430;Peanuts, all types, raw;sí
+2185;Cacahuete, crudo, con cáscara;fruto_seco;cacahuete;;172430;Peanuts, all types, raw;sí
 2376;Calabacín;verdura;;;169291;Squash, summer, zucchini, includes skin, raw;sí
 2378;Calabaza, cruda;verdura;;;169295;Squash, winter, butternut, raw;sí
 807;Calamar, crudo;marisco;moluscos;;174223;Mollusks, squid, mixed species, raw;sí
+792;Caldo vegetal;condimento;;;171583;Soup, vegetable broth, ready to serve;sí
+2477;Canela, en polvo;condimento;;;171320;Spices, cinnamon, ground;sí
 2213;Caqui;fruta;;;169941;Persimmons, japanese, raw;sí
 1951;Castaña, cruda;fruto_seco;;;170575;Nuts, chestnuts, european, raw, peeled;sí
 2381;Cebolla;verdura;;;170000;Onions, raw;sí
 2257;Cerdo, chuleta, crudo;carne_roja;;;167818;Pork, fresh, loin, whole, separable lean and fat, raw;sí
 2259;Cerdo, lomo, crudo;carne_roja;;;167818;Pork, fresh, loin, whole, separable lean and fat, raw;sí
 1924;Cerdo, panceta, cruda;carne_roja;;;167812;Pork, fresh, belly, raw;sí
-1032;Cereales desayuno base de maíz y trigo;cereal_refinado;gluten;;174648;Cereals ready-to-eat, RALSTON Corn Flakes;sí
+104;Cereales desayuno base de maíz y trigo;cereal_refinado;gluten;;174648;Cereals ready-to-eat, RALSTON Corn Flakes;sí
 2220;Cereza;fruta;;;171719;Cherries, sweet, raw;sí
 1656;Champiñon;verdura;;;169251;Mushrooms, white, raw;sí
 36;Col de bruselas, congelada;verdura;;;169972;Brussels sprouts, frozen, unprepared;sí
 859;Coliflor, congelada, cruda;verdura;;;170398;Cauliflower, frozen, unprepared;sí
+1832;Comino;condimento;;;170923;Spices, cumin seed;sí
 1162;Conejo de granja, carne, cruda;carne_blanca;;;172521;Game meat, rabbit, domesticated, composite of cuts, raw;sí
+1165;Confitura, frutas s/e, baja en calorías;dulce;;;170645;Jams and preserves, apricot;sí
 2266;Cordero, costilla, crudo;carne_roja;;;174321;"Lamb, rib, separable lean and fat, trimmed to 1/4"" fat, choice, raw";sí
+1868;Cubito de caldo;condimento;;;171560;Soup, beef broth or bouillon, powder, dry;sí
+2621;Curry;condimento;;;170924;Spices, curry powder;sí
 2224;Dátil;fruta;;;168191;Dates, medjool;sí
 2388;Endibia;verdura;;;168412;Endive, raw;sí
 2390;Escarola;verdura;;;168412;Endive, raw;sí
-1179;Espárrago, verde;verdura;;;168389;Asparagus, raw;sí
+151;Espárrago, verde;verdura;;;168389;Asparagus, raw;sí
 1669;Esparragos blancos en conserva;verdura;;;169207;Asparagus, canned, drained solids;sí
 1282;Espinaca, congelada, cruda;verdura;;;169287;Spinach, frozen, chopped or leaf, unprepared (Includes foods for USDA's Food Distribution Program);sí
 914;Frambuesa, cruda;fruta;;;167755;Raspberries, raw;sí
 2225;Fresa;fruta;;;167762;Strawberries, raw;sí
+2043;Galleta salada;cereal_refinado;gluten;;167942;Crackers, saltines, whole wheat (includes multi-grain);sí
 817;Gamba roja, cruda;marisco;crustaceos;;174210;Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture);sí
 1292;Garbanzo, en conserva;legumbre;;;173800;Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids;sí
 1020;Garbanzo, seco, crudo;legumbre;;;173756;Chickpeas (garbanzo beans, bengal gram), mature seeds, raw;sí
 2226;Granada;fruta;;;169134;Pomegranates, raw;sí
+2611;Guindilla, en polvo;condimento;;;170932;Spices, pepper, red or cayenne;sí
 1175;Guisante, congelado, crudo;verdura;;;170016;Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program);sí
 2193;Guisantes en conserva;verdura;;;170104;Peas, green, canned, no salt added, drained solids;sí
 2194;Haba, fresca;verdura;;;170377;Broadbeans, immature seeds, raw;sí
@@ -72,32 +90,45 @@ bedca_id;bedca_nombre;grupo;alergenos;contaminantes;usda_fdc_id;usda_desc;revisa
 1881;Judía pinta;legumbre;;;175199;Beans, pinto, mature seeds, raw (Includes foods for USDA's Food Distribution Program);sí
 2198;Judía verde, cruda;verdura;;;169961;Beans, snap, green, raw;sí
 2228;Kiwi;fruta;;;168153;Kiwifruit, green, raw;sí
-1694;Leche de vaca, entera;lacteo;leche;;171265;Milk, whole, 3.25% milkfat, with added vitamin D;sí
+2603;Laurel, hoja;condimento;;;170917;Spices, bay leaf;sí
+2493;Leche de vaca, entera;lacteo;leche;;171265;Milk, whole, 3.25% milkfat, with added vitamin D;sí
 1318;Leche de vaca, semidesnatada, en polvo;lacteo;leche;;170877;Milk, dry, nonfat, regular, without added vitamin A and vitamin D;sí
 915;Leche, desnatada, pasteurizada;lacteo;leche;;171269;Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim);sí
 916;Leche, semidesnatada, pasteurizada;lacteo;leche;;170870;Milk, reduced fat, fluid, 2% milkfat, with added nonfat milk solids and vitamin A and vitamin D;sí
 2399;Lechuga;verdura;;;169249;Lettuce, green leaf, raw;sí
 1126;Lenteja, en conserva;legumbre;;;172421;Lentils, mature seeds, cooked, boiled, without salt;sí
-1065;Lenteja, seca, cruda;legumbre;;;172420;Lentils, raw;sí
+189;Lenteja, seca, cruda;legumbre;;;172420;Lentils, raw;sí
 1001;Lima, cruda;fruta;;;168155;Limes, raw;sí
 411;Limón, zumo, fresco;fruta;;;167747;Lemon juice, raw;sí
-1703;Lubina;pescado;pescado;;175142;Fish, sea bass, mixed species, raw;sí
+2344;Lubina;pescado;pescado;;175142;Fish, sea bass, mixed species, raw;sí
 2054;Maíz en conserva;verdura;;;169214;Corn, sweet, yellow, canned, whole kernel, drained solids;sí
 1114;Maíz, en mazorca, crudo;verdura;;;169998;Corn, sweet, yellow, raw;sí
 2229;Mandarina;fruta;;;169105;Tangerines, (mandarin oranges), raw;sí
 1186;Mango, crudo;fruta;;;169910;Mangos, raw;sí
 756;Mantequilla salada;otra_grasa;leche;;173410;Butter, salted;sí
 2231;Manzana;fruta;;;167793;Apples, raw, fuji, with skin (Includes foods for USDA's Food Distribution Program);sí
-1333;Margarina de maíz;otra_grasa;;;172346;Margarine, regular, 80% fat, composite, stick, with salt;sí
-1710;Mejillon;marisco;moluscos;;174216;Mollusks, mussel, blue, raw;sí
+2551;Margarina de maíz;otra_grasa;;;172346;Margarine, regular, 80% fat, composite, stick, with salt;sí
+2345;Mejillon;marisco;moluscos;;174216;Mollusks, mussel, blue, raw;sí
 2232;Melocotón;fruta;;;169928;Peaches, yellow, raw;sí
 2234;Melón;fruta;;;169092;Melons, cantaloupe, raw;sí
-1713;Merluza fresca;pescado;pescado;;171964;Fish, haddock, raw;sí
+2347;Merluza fresca;pescado;pescado;;171964;Fish, haddock, raw;sí
+771;Mermelada de albaricoque;dulce;;;170645;Jams and preserves, apricot;sí
+1338;Mermelada de albaricoque y melocotón;dulce;;;170645;Jams and preserves, apricot;sí
+772;Mermelada de ciruela;dulce;;;170645;Jams and preserves, apricot;sí
+2655;Mermelada de frambuesa;dulce;;;170645;Jams and preserves, apricot;sí
+2656;Mermelada de fresa;dulce;;;170645;Jams and preserves, apricot;sí
+775;Mermelada de naranja;dulce;;;168819;Marmalade, orange;sí
+2643;Miel;dulce;;;169640;Honey;sí
 2235;Naranja;fruta;;;169097;Oranges, raw, all commercial varieties;sí
-1722;Nuez;fruto_seco;frutos_cascara;;170187;Nuts, walnuts, english;sí
+2201;Nuez;fruto_seco;frutos_cascara;;170187;Nuts, walnuts, english;sí
+2599;Nuez moscada;condimento;;;171326;Spices, nutmeg, ground;sí
+2598;Orégano, seco;condimento;;;171328;Spices, oregano, dried;sí
 2160;Pan blanco, de barra;cereal_refinado;gluten;;172675;Bread, french or vienna (includes sourdough);sí
 1912;Pan de centeno;cereal_refinado;gluten;;172684;Bread, rye;sí
 2163;Pan integral;cereal_integral;gluten;;172688;Bread, whole-wheat, commercially prepared;sí
+1926;Pan rallado;cereal_refinado;gluten;;174928;Bread, crumbs, dry, grated, plain;sí
+1726;Pan tostado;cereal_refinado;gluten;;172826;Bread, white, commercially prepared, toasted, low sodium no salt;sí
+1727;Pan tostado integral;cereal_integral;gluten;;172689;Bread, whole-wheat, commercially prepared, toasted;sí
 1008;Papaya, cruda;fruta;;;169926;Papayas, raw;sí
 1118;Pasta alimenticia, con huevo, cruda;cereal_refinado;gluten,huevo;;169731;Noodles, egg, dry, enriched;sí
 1073;Pasta alimenticia, con vegetales, cruda;cereal_refinado;gluten;;169736;Pasta, dry, enriched;sí
@@ -106,34 +137,42 @@ bedca_id;bedca_nombre;grupo;alergenos;contaminantes;usda_fdc_id;usda_desc;revisa
 2403;Patata, cruda;tuberculo;;;170026;Potatoes, flesh and skin, raw;sí
 976;Pato, entero, crudo;carne_blanca;;;172408;Duck, domesticated, meat and skin, raw;sí
 2288;Pavo, pechuga, con piel, crudo;carne_blanca;;;171093;Turkey, all classes, breast, meat and skin, raw;sí
+1942;Pepinillos en vinagre;condimento;;;168558;Pickles, cucumber, dill or kosher dill;sí
 2407;Pepino;verdura;;;168409;Cucumber, with peel, raw;sí
 2241;Pera;fruta;;;169118;Pears, raw;sí
 249;Perejil, fresco;condimento;;;170416;Parsley, fresh;sí
+2592;Pimentón, en polvo;condimento;;;171329;Spices, paprika;sí
+2591;Pimienta, blanca;condimento;;;170933;Spices, pepper, white;sí
+2590;Pimienta, negra;condimento;;;170931;Spices, pepper, black;sí
 2409;Pimiento rojo, crudo;verdura;;;170108;Peppers, sweet, red, raw;sí
 1847;Pimiento verde, crudo;verdura;;;170427;Peppers, sweet, green, raw;sí
 2242;Piña;fruta;;;169124;Pineapple, raw, all varieties;sí
 1167;Piña, enlatada en su jugo;fruta;;;169126;Pineapple, canned, juice pack, solids and liquids;sí
+2244;Piñon;fruto_seco;;;170591;Nuts, pine nuts, dried;sí
 1734;Pipa de calabaza;fruto_seco;;;170556;Seeds, pumpkin and squash seed kernels, dried;sí
 2205;Pipa de girasol;fruto_seco;;;170562;Seeds, sunflower seed kernels, dried;sí
 2207;Pistacho;fruto_seco;frutos_cascara;;170184;Nuts, pistachio nuts, raw;sí
 1737;Platano;fruta;;;173944;Bananas, raw;sí
 1386;Pollo, ala, con piel, cruda;carne_blanca;;;172390;Chicken, broilers or fryers, wing, meat and skin, raw;sí
-1387;Pollo, entero, con piel, crudo;carne_blanca;;;171447;Chicken, broilers or fryers, meat and skin, raw;sí
+2292;Pollo, entero, con piel, crudo;carne_blanca;;;171447;Chicken, broilers or fryers, meat and skin, raw;sí
 993;Pollo, muslo, con piel, crudo;carne_blanca;;;172385;Chicken, broilers or fryers, thigh, meat and skin, raw;sí
 260;Pollo, pechuga, con piel, crudo;carne_blanca;;;171474;Chicken, broilers or fryers, breast, meat and skin, raw;sí
 2246;Pomelo;fruta;;;173033;Grapefruit, raw, pink and red and white, all areas;sí
 2411;Puerro, crudo y congelado;verdura;;;169246;Leeks, (bulb and lower leaf-portion), raw;sí
-1738;Pulpo;marisco;moluscos;;174218;Mollusks, octopus, common, raw;sí
+2471;Pulpo;marisco;moluscos;;174218;Mollusks, octopus, common, raw;sí
 2499;Queso brie;lacteo;leche;;172177;Cheese, brie;sí
 2500;Queso cabra, curado;lacteo;leche;;172197;Cheese, goat, hard type;sí
-1005;Queso Cheddar;lacteo;leche;;173414;Cheese, cheddar (Includes foods for USDA's Food Distribution Program);sí
+266;Queso cheddar;lacteo;leche;;173414;Cheese, cheddar (Includes foods for USDA's Food Distribution Program);sí
 1901;Queso curado, genérico;lacteo;leche;;172197;Cheese, goat, hard type;sí
+2504;Queso edam;lacteo;leche;;173419;Cheese, edam;sí
 2505;Queso emmental;lacteo;leche;;171251;Cheese, swiss;sí
+2506;Queso en porciones;lacteo;leche;;170855;Cheese, pasteurized process, swiss;sí
 2507;Queso fresco de burgos;lacteo;leche;;172223;Cheese, fresh, queso fresco;sí
 934;Queso fresco, cabra;lacteo;leche;;173435;Cheese, goat, soft type;sí
-1398;Queso gouda;lacteo;leche;;171241;Cheese, gouda;sí
+941;Queso Gouda;lacteo;leche;;171241;Cheese, gouda;sí
 1787;Queso mozzarella;lacteo;leche;;170845;Cheese, mozzarella, whole milk;sí
 2512;Queso parmesano;lacteo;leche;;170848;Cheese, parmesan, hard;sí
+2513;Queso rallado, genérico;lacteo;leche;;171247;Cheese, parmesan, grated;sí
 2514;Queso roquefort;lacteo;leche;;171250;Cheese, roquefort;sí
 2515;Queso semicurado, genérico;lacteo;leche;;173433;Cheese, goat, semisoft type;sí
 2516;Queso tierno, genérico;lacteo;leche;;173435;Cheese, goat, soft type;sí
@@ -141,9 +180,11 @@ bedca_id;bedca_nombre;grupo;alergenos;contaminantes;usda_fdc_id;usda_desc;revisa
 2415;Rábano;verdura;;;169276;Radishes, raw;sí
 2416;Remolacha, en conserva;verdura;;;169966;Beets, canned, drained solids;sí
 2417;Repollo;verdura;;;169335;Cabbage, common (danish, domestic, and pointed types), freshly harvest, raw;sí
+2586;Romero;condimento;;;171333;Spices, rosemary, dried;sí
 866;Sal de mar;condimento;;;173468;Salt, table;sí
 2033;Sal yodada;condimento;;;173468;Salt, table;sí
-1749;Salmón;pescado;pescado;;175167;Fish, salmon, Atlantic, farmed, raw;sí
+2626;Salmón;pescado;pescado;;175167;Fish, salmon, Atlantic, farmed, raw;sí
+1750;Salmón ahumado;pescado;pescado;;167614;Fish, salmon, king, chinook, smoked and canned (Alaska Native);sí
 1998;Salvado de trigo;cereal_integral;gluten;;169722;Wheat bran, crude;sí
 1419;Sardina, enlatada, en aceite, escurrida;pescado;pescado;;175139;Fish, sardine, Atlantic, canned in oil, drained solids with bone;sí
 2039;Semilla de lino;fruto_seco;;;169414;Seeds, flaxseed;sí
@@ -153,10 +194,16 @@ bedca_id;bedca_nombre;grupo;alergenos;contaminantes;usda_fdc_id;usda_desc;revisa
 1129;Soja, seca, cruda;legumbre;soja;;174270;Soybeans, mature seeds, raw;sí
 296;Ternera, lomo, crudo, con grasa separable;carne_roja;;;168719;"Beef, loin, top loin, separable lean and fat, trimmed to 1/8"" fat, select, raw";sí
 2421;Tomate;verdura;;;170457;Tomatoes, red, ripe, raw, year round average;sí
+1759;Tomate frito;verdura;;;170054;Tomato products, canned, sauce;sí
 298;Tomate, maduro, pelado y triturado, enlatado;verdura;;;170501;Tomatoes, crushed, canned;sí
-1760;Trucha;pescado;pescado;;175154;Fish, trout, rainbow, wild, raw;sí
+2559;Tomillo, seco;condimento;;;170938;Spices, thyme, dried;sí
+2636;Trucha;pescado;pescado;;175154;Fish, trout, rainbow, wild, raw;sí
 2249;Uva blanca;fruta;;;174683;Grapes, red or green (European type, such as Thompson seedless), raw;sí
 1762;Uva pasa;fruta;;;168164;Raisins, golden, seedless;sí
+2557;Vinagre balsámico;condimento;;;172241;Vinegar, balsamic;sí
+2556;Vinagre de manzana;condimento;;;173469;Vinegar, cider;sí
+2124;Vinagre de vino;condimento;;;172240;Vinegar, red wine;sí
 1927;"Yogur ""tipo bio"", natural";lacteo;leche;;171284;Yogurt, plain, whole milk;sí
 2040;Yogur de soja;lacteo;soja;;167722;Tofu yogurt;sí
+2520;Yogur griego;lacteo;leche;;171284;Yogurt, plain, whole milk;sí
 2424;Zanahoria, cruda;verdura;;;170393;Carrots, raw;sí

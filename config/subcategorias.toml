@@ -36,6 +36,15 @@ include = [
   106, # Postres de soja
   104, # Yogures naturales y sabores
   103, # Yogures desnatados
+  # para las recetas
+  115, # Especias
+  129, # Sopa y caldo
+  62,  # Pan tostado y rallado
+  90,  # Mermelada y miel
+  36,  # Salazones y ahumados
+  135, # Aceitunas y encurtidos
+  56,  # Queso lonchas, rallado y en porciones
+  109, # Yogures griegos
 ]
 
 # Productos de un solo ingrediente: si no declaran alérgenos, se toman los de su alimento genérico.
