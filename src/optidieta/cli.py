@@ -264,23 +264,10 @@ def cmd_recetas(args) -> None:
     def one(b):
         return normalizar(b, alimentos, medidas, eq, norm_dir, model=args.model, alias=alias)
 
-    from concurrent.futures import ThreadPoolExecutor, as_completed
-    recetas, no_receta, fallos = [], 0, 0
-    with ThreadPoolExecutor(args.workers) as ex:
-        futs = {ex.submit(one, b): b for b in todo}
-        for k, fut in enumerate(as_completed(futs), 1):
-            try:
-                r = fut.result()
-            except Exception as e:  # un fallo no para el resto; se reintenta en la próxima ejecución
-                fallos += 1
-                print(f"  fallo en {futs[fut].id}: {e}", flush=True)
-                continue
-            if r is None:
-                no_receta += 1
-            else:
-                recetas.append(r)
-            if k % 25 == 0:
-                print(f"  {k}/{len(todo)}", flush=True)
+    try:
+        recetas, no_receta, fallos = rc.normalizar_todas(todo, one, args.workers)
+    except RuntimeError as e:
+        raise SystemExit(str(e)) from e
     coste = sum(json.loads(cache_path(norm_dir, b.id).read_text(encoding="utf-8")).get("coste_usd") or 0
                 for b in todo if cache_path(norm_dir, b.id).exists())
     rec, ing, rev = rc.compilar(sorted(recetas, key=lambda r: r.id), alimentos,

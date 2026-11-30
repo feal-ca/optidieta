@@ -122,3 +122,35 @@ def _e(s) -> str:
 
 def _lista(tag: str, items) -> str:
     return f"<{tag}>" + "".join(f"<li>{_e(x)}</li>" for x in items) + f"</{tag}>"
+
+
+def normalizar_todas(todo: list, fn, workers: int, max_fallos_seguidos: int = 20) -> tuple[list[Receta], int, int]:
+    """Aplica `fn` (normalizar una receta) en paralelo. Un fallo suelto no para el resto (se reintenta en la próxima
+    ejecución gracias a la caché); muchos seguidos suelen ser el límite de uso de `claude -p` y paran el proceso."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    recetas: list[Receta] = []
+    no_receta = fallos = seguidos = 0
+    with ThreadPoolExecutor(workers) as ex:
+        futs = {ex.submit(fn, b): b for b in todo}
+        for k, fut in enumerate(as_completed(futs), 1):
+            try:
+                r = fut.result()
+            except Exception as e:
+                fallos += 1
+                seguidos += 1
+                print(f"  fallo en {getattr(futs[fut], 'id', futs[fut])}: {e}", flush=True)
+                if seguidos >= max_fallos_seguidos:
+                    for f in futs:
+                        f.cancel()
+                    raise RuntimeError(f"{seguidos} fallos seguidos (¿límite de uso de claude?): paro; lo hecho "
+                                       "queda en caché") from e
+                continue
+            seguidos = 0
+            if r is None:
+                no_receta += 1
+            else:
+                recetas.append(r)
+            if k % 25 == 0:
+                print(f"  {k}/{len(todo)}", flush=True)
+    return recetas, no_receta, fallos

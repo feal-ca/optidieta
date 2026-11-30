@@ -133,3 +133,23 @@ def test_opcional_que_falta_se_omite():
     assert rev.empty and list(rec.omitidos) == ["menta fresca"]
     assert 0 not in set(ings.alimento_id) and len(ings) == 3
     assert "vegana" in set(rec.iloc[0].dietas)
+
+
+def test_normalizar_todas_para_tras_fallos_seguidos():
+    import pytest
+
+    from optidieta.recetas.recetario import normalizar_todas
+
+    def falla(b):
+        raise RuntimeError("claude salió con 1")
+
+    with pytest.raises(RuntimeError, match="seguidos"):
+        normalizar_todas(list(range(100)), falla, workers=1, max_fallos_seguidos=5)
+
+    def mezcla(b):
+        if b % 3 == 0:
+            raise RuntimeError("fallo suelto")
+        return None if b % 3 == 1 else lentejas(f"t:{b}")
+
+    rs, no_receta, fallos = normalizar_todas(list(range(30)), mezcla, workers=2, max_fallos_seguidos=5)
+    assert (len(rs), no_receta, fallos) == (10, 10, 10)
