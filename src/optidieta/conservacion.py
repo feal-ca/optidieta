@@ -19,6 +19,8 @@ def load_conservacion(path: Path) -> dict[int, tuple[str, int]]:
 
 def conservacion(p: MercaProduct, tabla: dict[int, tuple[str, int]]) -> tuple[str, int]:
     nombre = norm(p.nombre)
+    if "descongelad" in nombre:  # se vende descongelado: aguanta como el fresco
+        return ("fresco", 2)
     if "congelad" in nombre:
         return ("congelado", 90)
     if p.subcategoria_id == SUBCAT_LECHE and "fresc" in nombre:

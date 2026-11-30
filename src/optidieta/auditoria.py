@@ -31,3 +31,11 @@ def resumen(revisada: pd.DataFrame) -> dict[str, float]:
     errores = int((c == "no").sum())
     n = int(hechos.sum())
     return {"revisados": n, "errores": errores, "tasa_error": errores / n if n else 0.0}
+
+
+def puede_sobrescribir(csv: Path) -> bool:
+    """False si la muestra ya tiene revisiones hechas a mano (no se deben perder)."""
+    if not csv.exists():
+        return True
+    rev = pd.read_csv(csv, sep=";", dtype=str, keep_default_na=False)
+    return "correcto" not in rev or not rev["correcto"].str.strip().any()

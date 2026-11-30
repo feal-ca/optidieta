@@ -14,7 +14,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from optidieta.auditoria import muestra, resumen  # noqa: E402
+from optidieta.auditoria import muestra, puede_sobrescribir, resumen  # noqa: E402
 from optidieta.catalog import load_catalog  # noqa: E402
 
 DIR = ROOT / "data" / "auditoria"
@@ -33,11 +33,14 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--resumen", action="store_true")
+    ap.add_argument("--forzar", action="store_true", help="sobrescribe una muestra ya revisada")
     a = ap.parse_args()
     csv = DIR / "muestra.csv"
     if a.resumen:
         print(resumen(pd.read_csv(csv, sep=";", dtype=str, keep_default_na=False)))
         return
+    if not a.forzar and not puede_sobrescribir(csv):
+        sys.exit(f"{csv} ya tiene revisiones: usa --resumen, o --forzar para empezar otra muestra")
     DIR.mkdir(parents=True, exist_ok=True)
     m = muestra(load_catalog(ROOT / "data" / "catalog.parquet"), a.n, a.seed)
     m.to_csv(csv, sep=";", index=False)

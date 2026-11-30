@@ -21,3 +21,13 @@ def test_muestra_reproducible():
 def test_resumen():
     rev = pd.DataFrame({"correcto": ["sí", "no", ""]})
     assert resumen(rev) == {"revisados": 2, "errores": 1, "tasa_error": 0.5}
+
+
+def test_no_pisa_muestra_rellenada(tmp_path):
+    from optidieta.auditoria import puede_sobrescribir
+    f = tmp_path / "m.csv"
+    assert puede_sobrescribir(f)
+    f.write_text("id;correcto\n1;\n", encoding="utf-8")
+    assert puede_sobrescribir(f)
+    f.write_text("id;correcto\n1;sí\n", encoding="utf-8")
+    assert not puede_sobrescribir(f)

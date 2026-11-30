@@ -245,3 +245,20 @@ def test_procedencia():
 def test_catalogo_valido():
     p = product(id="1", subcategoria_id=120, envase_cantidad=0.5, envase_formato="kg")
     assert validate_catalog(build_nuevo(p)[0]) == []
+
+
+def test_declarado_sin_categoria_hereda_del_alimento():
+    p = product(id="1", subcategoria_id=122, nombre="Atún claro", ingredientes="Atún claro, aceite de oliva y sal.")
+    assert "pescado" in build_nuevo(p, alimentos={1: MERLUZA})[0].iloc[0]["alergenos"].split(",")
+
+
+def test_un_ingrediente_sin_alimento_es_desconocido():
+    p = product(id="1", subcategoria_id=31, nombre="Rape", ingredientes="", alergenos="")
+    r = build_nuevo(p, alimentos={})[0].iloc[0]
+    assert r["alergenos_desconocidos"] and not r["sin_gluten"]
+
+
+def test_x99_en_un_ingrediente_hereda():
+    p = product(id="1", subcategoria_id=31, nombre="Merluza", ingredientes="", alergenos="x99.")
+    r = build_nuevo(p, alimentos={1: MERLUZA})[0].iloc[0]
+    assert r["alergenos"] == "pescado" and not r["alergenos_desconocidos"]

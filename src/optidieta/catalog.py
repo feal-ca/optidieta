@@ -64,15 +64,14 @@ def _flag(v, default: bool) -> bool:
 
 
 def _alergenos(p: MercaProduct, alimento: Alimento | None, un_ingrediente: set[int]) -> dict:
-    """Alérgenos del producto: los declarados; si no declara y es de un solo ingrediente, los del alimento."""
+    """Alérgenos del producto: los declarados más los de su alimento genérico.
+
+    Sin declaración, solo un producto de un solo ingrediente con alimento conocido se da por conocido."""
     a = parse_alergenos(p.ingredientes, p.alergenos)
-    contiene, trazas, desconocidos = set(a.contiene), set(a.trazas), False
-    if not a.declarado:
-        if p.subcategoria_id in un_ingrediente:
-            contiene = set(alimento.alergenos) if alimento else set()
-        else:
-            desconocidos = True
-    sin_gluten = etiqueta_sin_gluten(p.nombre, p.ingredientes) or (
+    # los del alimento siempre: "Atún, aceite y sal" no dice "pescado"
+    contiene, trazas = set(a.contiene) | set(alimento.alergenos if alimento else ()), set(a.trazas)
+    desconocidos = not a.declarado and (p.subcategoria_id not in un_ingrediente or alimento is None)
+    sin_gluten = etiqueta_sin_gluten(p.nombre, p.ingredientes, p.alergenos) or (
         not desconocidos and "gluten" not in contiene | trazas)
     sin_lactosa = etiqueta_sin_lactosa(p.nombre, p.ingredientes) or (not desconocidos and "leche" not in contiene)
     return {"alergenos": ",".join(sorted(contiene)), "trazas": ",".join(sorted(trazas)),

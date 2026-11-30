@@ -40,3 +40,19 @@ def test_fabrica_que_manipula_va_a_trazas():
     a = parse_alergenos("Garbanzos. Elaborado en una fábrica que también utiliza sésamo y cacahuete.", "")
     assert a.contiene == frozenset()
     assert a.trazas == {"sesamo", "cacahuete"}
+
+
+def test_marcador_x99_no_es_declaracion():
+    assert parse_alergenos("", "x99.").declarado is False
+
+
+def test_especies_sin_categoria():
+    assert parse_alergenos("Atún, aceite de girasol y sal.", "").contiene == {"pescado"}
+    assert parse_alergenos("Chirla viva.", "").contiene == {"moluscos"}
+    assert parse_alergenos("Bogavante americano crudo.", "").contiene == {"crustaceos"}
+
+
+def test_libre_de_no_cuenta():
+    a = parse_alergenos("Harina de arroz.", "Libre de cereales que contengan gluten. Libre de leche y sus derivados.")
+    assert a.contiene == frozenset()
+    assert etiqueta_sin_gluten("Pan de arroz", "", "Libre de cereales que contengan gluten.")

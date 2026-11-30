@@ -7,9 +7,11 @@ from optidieta.textutil import norm
 
 ALERGENOS: dict[str, tuple[str, ...]] = {
     "gluten": ("gluten", "trigo", "cebada", "centeno", "avena", "espelta", "kamut"),
-    "crustaceos": ("crustaceo", "gamba", "langostino", "cangrejo", "cigala"),
+    "crustaceos": ("crustaceo", "gamba", "langostino", "cangrejo", "cigala", "bogavante", "langosta", "necora"),
     "huevo": ("huevo",),
-    "pescado": ("pescado",),
+    # las especies, porque una lista de ingredientes puede decir "atún" sin decir "pescado"
+    "pescado": ("pescado", "atun", "bonito", "merluza", "bacalao", "salmon", "anchoa", "boqueron", "sardina",
+                "caballa", "trucha", "lubina", "dorada", "rape", "abadejo", "emperador"),
     "cacahuete": ("cacahuete",),
     "soja": ("soja",),
     "leche": ("leche", "lacteo", "lactea", "lactosa", "queso", "mantequilla", "nata", "suero", "caseina",
@@ -21,13 +23,16 @@ ALERGENOS: dict[str, tuple[str, ...]] = {
     "sesamo": ("sesamo",),
     "sulfitos": ("sulfito", "dioxido de azufre"),
     "altramuces": ("altramuz", "altramuce"),
-    "moluscos": ("molusco", "mejillon", "almeja", "berberecho", "calamar", "sepia", "pulpo"),
+    "moluscos": ("molusco", "mejillon", "almeja", "berberecho", "calamar", "sepia", "pulpo", "chirla", "ostra",
+                 "navaja", "vieira", "coquina", "pota", "chipiron"),
 }
 
 _PATRONES = {k: re.compile(r"\b(" + "|".join(re.escape(w) for w in ws) + r")(s|es)?\b")
              for k, ws in ALERGENOS.items()}
 _TRAZAS = re.compile(r"(puede contener|elaborado en [^.]*? que (tambien )?(utiliza|elabora|manipula))[^.]*\.?")
-_SIN = re.compile(r"\b(sin|libre de) [a-z]+")
+_SIN = re.compile(r"\bsin [a-z]+|\blibre de [^.]*")  # "libre de …" hasta el punto: "libre de leche y derivados"
+_MARCADOR = re.compile(r"^x\d+\.?$")  # Mercadona pone "x99." cuando no tiene el dato
+_LIBRE_GLUTEN = re.compile(r"libre de (cereales que contengan )?gluten")
 
 
 @dataclass(frozen=True)
@@ -41,7 +46,13 @@ def _buscar(texto: str) -> frozenset[str]:
     return frozenset(k for k, pat in _PATRONES.items() if pat.search(texto))
 
 
+def _limpio(s: str) -> str:
+    s = (s or "").strip()
+    return "" if _MARCADOR.match(s.lower()) else s
+
+
 def parse_alergenos(ingredientes: str, alergenos: str) -> Alergenos:
+    ingredientes, alergenos = _limpio(ingredientes), _limpio(alergenos)
     texto = norm(f"{ingredientes}. {alergenos}")
     trazas = " ".join(m.group(0) for m in _TRAZAS.finditer(texto))
     resto = _SIN.sub(" ", _TRAZAS.sub(" ", texto))
@@ -57,5 +68,5 @@ def etiqueta_sin_lactosa(nombre: str, ingredientes: str) -> bool:
     return _dice(nombre, ingredientes, "sin lactosa")
 
 
-def etiqueta_sin_gluten(nombre: str, ingredientes: str) -> bool:
-    return _dice(nombre, ingredientes, "sin gluten")
+def etiqueta_sin_gluten(nombre: str, ingredientes: str, alergenos: str = "") -> bool:
+    return _dice(nombre, ingredientes, "sin gluten") or bool(_LIBRE_GLUTEN.search(norm(f"{ingredientes}. {alergenos}")))

@@ -31,3 +31,7 @@ def test_tabla_real():
     nuevas = {115, 129, 62, 90, 36, 135, 56, 109}  # las que añade la tarea de productos para recetas
     assert incluidas | nuevas <= set(tabla)
     assert all(t in TIPOS and d > 0 for t, d in tabla.values())
+
+
+def test_descongelado_es_fresco():
+    assert conservacion(product(subcategoria_id=31, nombre="Merluza descongelada"), TABLA) == ("fresco", 2)

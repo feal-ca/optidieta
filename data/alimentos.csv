@@ -14,7 +14,7 @@ bedca_id;bedca_nombre;grupo;alergenos;contaminantes;usda_fdc_id;usda_desc;revisa
 1826;Alcaparra;condimento;;;172238;Capers, canned;sí
 2640;Almeja;marisco;moluscos;;174214;Mollusks, clam, mixed species, raw;sí
 896;Almendra, cruda;fruto_seco;frutos_cascara;;170567;Nuts, almonds;sí
-2036;Altramuz;legumbre;;;172423;Lupins, mature seeds, raw;sí
+2036;Altramuz;legumbre;altramuces;;172423;Lupins, mature seeds, raw;sí
 898;Alubia blanca, en conserva;legumbre;;;175204;Beans, white, mature seeds, canned;sí
 922;Anacardo, crudo;fruto_seco;frutos_cascara;;170162;Nuts, cashew nuts, raw;sí
 1628;Anchoas en aceite vegetal;pescado;pescado;;174183;Fish, anchovy, european, canned in oil, drained solids;sí
