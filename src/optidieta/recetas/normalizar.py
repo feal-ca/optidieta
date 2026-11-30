@@ -55,6 +55,9 @@ REGLAS = """Normalizas recetas para un planificador de menús semanales. Devuelv
 - Cada ingrediente comestible, con alimento_id de la LISTA DE ALIMENTOS. Elige el alimento en el mismo estado
   que pide la receta (seco/en conserva/congelado/fresco, crudo). Si ninguno es razonable (chorizo, jamón, nata,
   tofu, vino…), alimento_id=null y en falta el nombre genérico del alimento. No lo sustituyas por otro parecido.
+  Una variedad del mismo alimento sí es el mismo: vinagre de Jerez o de Módena → vinagre de vino o balsámico,
+  aceite de oliva virgen → aceite de oliva virgen extra, tomate de pera o cherry → tomate, cebolla morada o
+  cebolleta → cebolla. Cambiar de estado (fresco ↔ congelado ↔ conserva ↔ seco) no es una variedad.
   El agua no es un ingrediente.
 - g_racion: gramos por ración = cantidad total / raciones, en crudo. Usa las MEDIDAS CASERAS para unidades,
   cucharadas, puñados, etc. Si la receta no da la cantidad, estímala y pon g_estimado=true.

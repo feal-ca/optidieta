@@ -125,3 +125,11 @@ def test_muestra():
     assert muestra(rec, ings, orig, 3, seed=0)[0].equals(csv)
     assert dataclasses.is_dataclass(lentejas())
     assert isinstance(csv, pd.DataFrame)
+
+
+def test_opcional_que_falta_se_omite():
+    r = lentejas(ingredientes=(*lentejas().ingredientes, ing(0, 1, "opcional", falta="menta fresca", lo=0, hi=1)))
+    rec, ings, rev = comp([r])
+    assert rev.empty and list(rec.omitidos) == ["menta fresca"]
+    assert 0 not in set(ings.alimento_id) and len(ings) == 3
+    assert "vegana" in set(rec.iloc[0].dietas)

@@ -97,7 +97,7 @@ def test_sustituible_fuera_de_su_grupo():
 
 def test_rango_por_defecto():
     assert rango_por_defecto("ajustable", "otra_grasa", 10) == (5, 15)
-    assert rango_por_defecto("ajustable", "aceite_oliva", 30) == (5, 15)
+    assert rango_por_defecto("ajustable", "aceite_oliva", 30) == (5, 30)  # incluye lo que dice la receta
     assert rango_por_defecto("ajustable", "verdura", 200) == pytest.approx((150, 250))
     assert rango_por_defecto("nucleo", "legumbre", 80) == pytest.approx((72, 88))
     assert rango_por_defecto("sustituible", "pescado", 100) == pytest.approx((90, 110))
@@ -118,3 +118,21 @@ def test_alimento_que_falta_se_nombra():
     falta = Ingrediente("100 g de chorizo", 0, 25, "nucleo", 22.5, 27.5, falta="chorizo")
     ps = problemas(dataclasses.replace(r, ingredientes=(*r.ingredientes, falta)), ALIMENTOS, KCAL)
     assert ps == ["«100 g de chorizo»: falta el alimento «chorizo» en alimentos.csv"]
+
+
+def test_rango_grasa_incluye_la_cantidad_de_la_receta():
+    assert rango_por_defecto("ajustable", "aceite_oliva", 20) == (5, 20)
+    assert rango_por_defecto("ajustable", "aceite_oliva", 3) == (3, 15)
+
+
+def test_opcional_que_falta_no_bloquea():
+    r = lentejas()
+    menta = Ingrediente("hojas de menta", 0, 1, "opcional", 0, 1, falta="menta fresca")
+    assert problemas(dataclasses.replace(r, ingredientes=(*r.ingredientes, menta)), ALIMENTOS, KCAL) == []
+
+
+def test_primer_plato_ligero_es_valido():
+    ensalada = lentejas(ingredientes=(ing("zanahoria", 2424, 150), ing("aceite", 2543, 10, "ajustable", 5, 15)))
+    assert problemas(ensalada, ALIMENTOS, KCAL) == []  # 150 kcal… y con 5 g de aceite, 105
+    ligera = lentejas(ingredientes=(ing("zanahoria", 2424, 150), ing("aceite", 2543, 5, "ajustable", 5, 15)))
+    assert problemas(ligera, ALIMENTOS, KCAL) == []

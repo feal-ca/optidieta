@@ -9,7 +9,7 @@ PAPELES = ("nucleo", "ajustable", "opcional", "sustituible")
 FRANJAS = ("desayuno", "comida", "merienda", "cena")
 GRASAS = ("aceite_oliva", "otra_grasa")
 # energía por ración (kcal) y gramos por ración admitidos según el tipo de franja
-KCAL_PRINCIPAL = (150.0, 1000.0)
+KCAL_PRINCIPAL = (80.0, 1000.0)  # 80: un primer plato de ensalada, que en el menú va con un segundo
 KCAL_LIGERA = (50.0, 600.0)
 GRAMOS_PRINCIPAL = (100.0, 900.0)
 MAX_MIN = 600
@@ -52,7 +52,7 @@ def rango_por_defecto(papel: str, grupo: str, g: float) -> tuple[float, float]:
     if papel in ("nucleo", "sustituible"):
         return (g * 0.9, g * 1.1)
     if papel == "ajustable":
-        return (5, 15) if grupo in GRASAS else (g * 0.75, g * 1.25)
+        return (min(5, g), max(15, g)) if grupo in GRASAS else (g * 0.75, g * 1.25)
     if papel == "opcional":
         return (0, g)
     raise ValueError(f"papel desconocido: {papel}")
@@ -79,9 +79,9 @@ def problemas(r: Receta, alimentos: Mapping[int, Alimento], kcal_100g: Mapping[i
     kcal = gramos = 0.0
     for i in r.ingredientes:
         nombre = f"«{i.texto}»"
-        if i.falta:
+        if i.falta and i.papel != "opcional":  # un opcional que falta se omite al compilar
             out.append(f"{nombre}: falta el alimento «{i.falta}» en alimentos.csv")
-        elif i.alimento_id not in alimentos:
+        elif not i.falta and i.alimento_id not in alimentos:
             out.append(f"{nombre}: alimento {i.alimento_id} no existe en alimentos.csv revisado")
         if i.papel not in PAPELES:
             out.append(f"{nombre}: papel no válido {i.papel!r}")

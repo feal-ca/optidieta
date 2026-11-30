@@ -1,5 +1,6 @@
 """Recetario compilado (recetas válidas + sus ingredientes), cola de revisión, cobertura y muestra de revisión."""
 
+import dataclasses
 import html as _html
 from collections.abc import Mapping
 
@@ -26,6 +27,8 @@ def compilar(recetas: list[Receta], alimentos: Mapping[int, Alimento], kcal_100g
     filas, ings, rev = [], [], []
     for r in recetas:
         ps = problemas(r, alimentos, kcal_100g, equivalentes)
+        omitidos = [i.falta for i in r.ingredientes if i.falta]  # si la receta es válida, solo quedan opcionales
+        r = dataclasses.replace(r, ingredientes=tuple(i for i in r.ingredientes if not i.falta)) if not ps else r
         if ps:
             rev.append({"receta_id": r.id, "nombre": r.nombre, "url": r.url, "problemas": "; ".join(ps),
                         "faltan": ", ".join(i.falta for i in r.ingredientes if i.falta)})
@@ -39,7 +42,7 @@ def compilar(recetas: list[Receta], alimentos: Mapping[int, Alimento], kcal_100g
             "meses_estricta": sorted(temporada(r, temporada_estricta)),
             "kcal_racion": round(sum(i.g_racion * kcal_100g.get(i.alimento_id, 0.0) / 100 for i in r.ingredientes),
                                  1),
-            "g_racion": round(sum(i.g_racion for i in r.ingredientes), 1)})
+            "g_racion": round(sum(i.g_racion for i in r.ingredientes), 1), "omitidos": ", ".join(omitidos)})
         for k, i in enumerate(r.ingredientes):
             ings.append({"receta_id": r.id, "orden": k, "texto": i.texto, "alimento_id": i.alimento_id,
                          "g_racion": i.g_racion, "g_min": i.g_min, "g_max": i.g_max, "papel": i.papel,
