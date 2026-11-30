@@ -2,8 +2,8 @@ import pandas as pd
 import pytest
 
 from optidieta.nutrients import NUTRIENTS, col, known_col
-from optidieta.optimizer import compare, solve
-from optidieta.targets import Constraint
+from optidieta.optimizer import N_FOODS, compare, solve
+from optidieta.targets import COSTE, PESO, Constraint
 
 
 def food(fid, precio, vegano=True, vegetariano=True, **vals):
@@ -147,3 +147,76 @@ def test_same_bedca_food_counts_as_one():
     h1["bedca_nombre"] = h2["bedca_nombre"] = "Huevo de gallina"
     s = solve(pd.DataFrame([h1, h2, food("B", 0.50, proteina_g=20.0)]), [C("proteina_g", 30)], max_g=200)
     assert {p.id for p in s.portions} == {"H1", "B"}
+
+
+# ---------- objetivo y topes ----------
+# A: barato y poco denso; B: caro y denso (proteína por gramo)
+def test_objective_weight_picks_dense_food():
+    s = solve(AB, [C("proteina_g", 30)], objective="peso")
+    assert [(p.id, round(p.grams)) for p in s.portions] == [("B", 150)]
+    assert s.grams_day == pytest.approx(150)
+    assert s.cost_day == pytest.approx(0.75)
+
+
+def test_totals_include_cost_and_weight():
+    s = solve(AB, [C("proteina_g", 30)])
+    assert s.totals[COSTE].value == pytest.approx(0.30)
+    assert s.totals[PESO].value == pytest.approx(300)
+    assert s.grams_day == pytest.approx(300)
+
+
+def test_cost_cap_with_weight_objective():
+    # 0,1a + 0,2b ≥ 30 y 0,001a + 0,005b ≤ 0,6  →  a = b = 100
+    s = solve(AB, [C("proteina_g", 30), C(COSTE, mx=0.6)], objective="peso")
+    g = {p.id: p.grams for p in s.portions}
+    assert g["A"] == pytest.approx(100) and g["B"] == pytest.approx(100)
+
+
+def test_weight_cap_with_price_objective():
+    s = solve(AB, [C("proteina_g", 30), C(PESO, mx=200)])
+    g = {p.id: p.grams for p in s.portions}
+    assert g["A"] == pytest.approx(100) and g["B"] == pytest.approx(100)
+    assert s.cost_day == pytest.approx(0.60)
+
+
+def test_inactive_cap_ignored():
+    s = solve(AB, [C("proteina_g", 30), C(PESO, mx=10, active=False)])
+    assert s.feasible and s.grams_day == pytest.approx(300)
+
+
+def test_cap_reported_as_blocking():
+    s = solve(AB, [C("proteina_g", 30), C(PESO, mx=50)])
+    assert not s.feasible and PESO in s.blocking
+
+
+# P solo proteína, V solo vitamina C (baratos); PV las dos cosas (caro)
+PV = pd.DataFrame([food("P", 0.10, proteina_g=10.0), food("V", 0.10, vit_c_mg=10.0),
+                   food("PV", 1.00, proteina_g=10.0, vit_c_mg=10.0)])
+NEEDS = [C("proteina_g", 30), C("vit_c_mg", 30)]
+
+
+def test_objective_fewest_foods():
+    s = solve(PV, NEEDS, objective="alimentos")
+    assert [(p.id, round(p.grams)) for p in s.portions] == [("PV", 300)]
+
+
+def test_fewest_foods_breaks_ties_by_price():
+    df = pd.DataFrame([food("X", 0.50, proteina_g=10.0), food("Y", 0.20, proteina_g=10.0)])
+    s = solve(df, [C("proteina_g", 30)], objective="alimentos")
+    assert [p.id for p in s.portions] == ["Y"]
+
+
+def test_max_foods_with_price_objective():
+    assert {p.id for p in solve(PV, NEEDS).portions} == {"P", "V"}
+    s = solve(PV, NEEDS, max_foods=1)
+    assert [p.id for p in s.portions] == ["PV"]
+
+
+def test_max_foods_blocking():
+    s = solve(PV, NEEDS, excluded=frozenset({"PV"}), max_foods=1)
+    assert not s.feasible and s.blocking == [N_FOODS]
+
+
+def test_compare_reports_weight_delta():
+    a, b = solve(AB, [C("proteina_g", 30)]), solve(AB, [C("proteina_g", 30)], objective="peso")
+    assert compare(a, b).grams_delta == pytest.approx(-150)

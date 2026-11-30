@@ -66,3 +66,15 @@ def test_app_without_catalog(tmp_path, monkeypatch):
     at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception
     assert "optidieta fetch" in all_text(at)
+
+
+def test_app_weight_objective_and_food_cap(data):
+    write_state(data, "omnivora", {"energia_kcal", "proteina_g"})
+    s = json.loads((data / "estado.json").read_text(encoding="utf-8"))
+    s.update(objective="alimentos", max_foods=1)
+    (data / "estado.json").write_text(json.dumps(s), encoding="utf-8")
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    labels = [m.label for m in at.metric]
+    assert "Peso de compra" in labels and "Alimentos" in labels
+    assert next(m for m in at.metric if m.label == "Alimentos").value == "1"

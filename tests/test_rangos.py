@@ -123,3 +123,29 @@ def test_combine_contrib():
     r = nutrient_rows([PROT], [PROT], sol(proteina_g=100.0), contrib={"proteina_g": 30.0},
                       contrib_partial={"proteina_g"})[0]
     assert r["contrib_txt"] == "≥ 30,0 g"
+
+
+def test_cap_rows_use_given_reference_and_have_no_band():
+    from optidieta.targets import COSTE, PESO, cap_constraints
+    caps = cap_constraints()
+    s = Solution(True, 2.3, grams_day=700.0,
+                 totals={COSTE: NutrientTotal(2.3, 1.0), PESO: NutrientTotal(700.0, 1.0)})
+    rows = {r["key"]: r for r in nutrient_rows(caps, caps, s, refs={COSTE: 1.84, PESO: 655.0})}
+    c = rows[COSTE]
+    assert c["group"] == "Límites" and c["band"] is False and c["status"] is None
+    assert c["value"] == pytest.approx(125.0) and c["value_txt"] == "2,30 €"
+    assert not c["active"]
+    assert nutrient_rows(caps, caps, s) == []  # sin referencia no hay fila
+
+
+def test_drag_left_on_cap_sets_max_and_activates():
+    from optidieta.targets import COSTE, cap_constraints
+    b = next(c for c in cap_constraints() if c.key == COSTE)
+    assert drag_edit(b, 100.0, 80.0, ref=2.0) == {"max": pytest.approx(1.6), "active": True}
+
+
+def test_food_contrib_for_caps():
+    from optidieta.rangos import food_contrib
+    from optidieta.targets import COSTE, PESO, cap_constraints
+    c = food_contrib({"precio_100g": 0.5}, 200.0, cap_constraints(), sol())
+    assert c[PESO] == pytest.approx(200.0) and c[COSTE] == pytest.approx(1.0)

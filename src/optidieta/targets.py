@@ -73,7 +73,20 @@ def default_constraints(p: Profile, path: Path = DEFAULT_PATH) -> list[Constrain
             min=_resolve(s.get("min"), p), max=_resolve(s.get("max"), p), active=s.get("active", True),
             kind=kind, kcal_por_g=s.get("kcal_por_g"), fuente=s.get("fuente", ""),
         ))
-    return out
+    return cap_constraints() + out  # los topes arriba: en el gráfico van antes que los nutrientes
+
+
+COSTE, PESO = "coste_eur", "peso_g"
+LIMITES = (COSTE, PESO)
+
+
+def cap_constraints() -> list[Constraint]:
+    """Topes opcionales de coste y peso: se tratan como un nutriente más, apagados hasta que el usuario los fija."""
+    return [
+        Constraint(COSTE, "Coste", "€", None, None, active=False, fuente="Tope propio de €/día"),
+        Constraint(PESO, "Peso de compra", "g", None, None, active=False,
+                   fuente="Tope propio de g/día, en peso de compra (legumbres y cereales en seco)"),
+    ]
 
 
 def apply_margin(cs: list[Constraint], margin: float) -> list[Constraint]:

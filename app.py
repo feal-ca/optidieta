@@ -1,6 +1,7 @@
 """Optidieta: la dieta más barata con productos de Mercadona. Ejecutar con `uv run streamlit run app.py`."""
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Literal, cast
 
@@ -12,8 +13,8 @@ import optidieta
 from optidieta.catalog import load_catalog
 from optidieta.cli import paths
 from optidieta.mapping import read_mapping
-from optidieta.nutrients import BY_KEY, col
-from optidieta.optimizer import compare, solve
+from optidieta.nutrients import col
+from optidieta.optimizer import N_FOODS, Objective, Solution, compare, solve
 from optidieta.rangos import (
     AXIS_MAX,
     combine_contrib,
@@ -25,14 +26,26 @@ from optidieta.rangos import (
     reference,
     to_display,
 )
-from optidieta.state import EDAD, MARGEN, MAX_G, PESO_KG, UserState, apply_edits, load_state, save_state
-from optidieta.targets import SIN_PESCADO, Diet, Profile, apply_margin, default_constraints, for_diet
+from optidieta.state import EDAD, MARGEN, MAX_FOODS, MAX_G, PESO_KG, UserState, apply_edits, load_state, save_state
+from optidieta.targets import (
+    COSTE,
+    LIMITES,
+    PESO,
+    SIN_PESCADO,
+    Constraint,
+    Diet,
+    Profile,
+    apply_margin,
+    default_constraints,
+    for_diet,
+)
 from optidieta.ui import editor_key, reset_editors
 
 st.set_page_config(page_title="Optidieta", page_icon="🥕", layout="wide")
 P = paths()
 FUENTES = {"mercadona": "etiqueta", "off": "Open Food Facts", "bedca": "BEDCA"}
 DIETAS = {"omnivora": "Omnívora", "vegetariana": "Vegetariana", "vegana": "Vegana"}
+OBJETIVOS = {"precio": "Precio", "peso": "Peso de compra", "alimentos": "Número de alimentos"}
 WEB = Path(optidieta.__file__).resolve().parent / "web"
 rangos_chart = st.components.v2.component(
     "optidieta_rangos", js=(WEB / "rangos.js").read_text(encoding="utf-8"),
@@ -66,12 +79,25 @@ def _pending(path: str, mtime: float) -> int:
     return int(((m.revisado != "sí") & (m.excluir != "sí")).sum()) if len(m) else 0
 
 
-cat = _catalog(str(P["catalog"]), P["catalog"].stat().st_mtime)
+@st.cache_data(max_entries=64, show_spinner="Calculando la dieta…")
+def _solve(_cat: pd.DataFrame, cat_mtime: float, constraints: list[Constraint], excluded: frozenset[str],
+           price_overrides: dict[str, float], max_g: float, diet: Diet, objective: Objective,
+           max_foods: int | None) -> Solution:
+    """`solve` con caché: con número de alimentos (problema entero) tarda segundos, y Streamlit recalcula en cada
+    clic aunque no cambie nada del problema."""
+    return solve(_cat, constraints, excluded=excluded, price_overrides=price_overrides, max_g=max_g, diet=diet,
+                 objective=objective, max_foods=max_foods)
+
+
+cat_mtime = P["catalog"].stat().st_mtime
+cat = _catalog(str(P["catalog"]), cat_mtime)
 if "state" not in st.session_state:
     st.session_state.state = load_state(P["data"] / "estado.json")
 S: UserState = st.session_state.state
 names = dict(zip(cat.id.astype(str), cat.nombre, strict=True))
 info = cat.set_index(cat.id.astype(str))
+if S.price_overrides:  # lo que aporta cada alimento al coste, con el precio propio
+    info = info.assign(precio_100g=[S.price_overrides.get(i, v) for i, v in info.precio_100g.items()])
 
 
 def save_and_rerun():
@@ -91,12 +117,22 @@ base = for_diet(default_constraints(S.profile), S.diet)  # EFSA: la banda verde
 defaults = apply_margin(base, S.margen)  # EFSA con el margen de seguridad: el objetivo si no tocas nada
 defaults_by = {c.key: c for c in defaults}
 constraints = apply_edits(defaults, S.constraint_edits)
+LABELS = {c.key: c.label for c in constraints} | {N_FOODS: "Número de alimentos"}
 
 # ---------- barra lateral: dieta, perfil y requisitos extra ----------
 with st.sidebar:
     st.header("Dieta")
     diet = st.radio("Dieta", list(DIETAS), format_func=DIETAS.get, index=list(DIETAS).index(S.diet),
                     horizontal=True, label_visibility="collapsed")
+
+    st.header("Minimizar")
+    objective = st.radio("Minimizar", list(OBJETIVOS), format_func=OBJETIVOS.get,
+                         index=list(OBJETIVOS).index(S.objective), label_visibility="collapsed",
+                         help="Peso de compra: gramos tal como se venden (legumbres, arroz y pasta en seco). "
+                              "Número de alimentos: la lista de la compra más corta y, entre esas, la más barata.")
+    max_foods = st.number_input("Máximo de alimentos distintos (0 = sin límite)", *MAX_FOODS, S.max_foods,
+                                help="Con límite el cálculo es un problema entero y puede tardar unos segundos.")
+    st.caption("Para poner un tope de coste o de peso, arrastra su fila en el gráfico de nutrientes.")
 
     st.header("Perfil")
     sexo: Literal["h", "m"] = st.radio("Sexo", ["h", "m"], format_func={"h": "Hombre", "m": "Mujer"}.get,
@@ -111,14 +147,15 @@ with st.sidebar:
                        step=5, format="%d %%",
                        help="Sube los mínimos y baja los máximos EFSA este porcentaje, para que la dieta no quede "
                             "justo en el límite. No afecta a la energía ni a los objetivos que hayas movido tú.")
-    new = (cast(Diet, diet), Profile(sexo, int(edad), float(peso)), float(max_g), margen / 100)
-    if new != (S.diet, S.profile, S.max_g, S.margen):
-        S.diet, S.profile, S.max_g, S.margen = new
+    new = (cast(Diet, diet), Profile(sexo, int(edad), float(peso)), float(max_g), margen / 100,
+           cast(Objective, objective), int(max_foods))
+    if new != (S.diet, S.profile, S.max_g, S.margen, S.objective, S.max_foods):
+        S.diet, S.profile, S.max_g, S.margen, S.objective, S.max_foods = new
         save_and_rerun()
 
     for c in constraints:
         b = defaults_by[c.key]
-        if b.active:
+        if b.active or c.key in LIMITES:
             continue  # solo los límites opcionales (desactivados por defecto) van aquí
         verbo = "Mínimo de" if b.min is not None and b.max is None else "Limitar"
         ayuda = b.fuente + (". Sin pescado solo se cumple con un suplemento (p. ej. aceite de algas)."
@@ -149,8 +186,16 @@ with st.sidebar:
         save_and_rerun()
 
 # ---------- cálculo ----------
-sol = solve(cat, constraints, excluded=frozenset(S.excluded), price_overrides=S.price_overrides,
-            max_g=S.max_g, diet=S.diet)
+sol = _solve(cat, cat_mtime, constraints, frozenset(S.excluded), S.price_overrides, S.max_g, S.diet, S.objective,
+             S.max_foods or None)
+# 100 % de las filas de coste y peso: lo mínimo posible con los objetivos de nutrientes, sin topes
+sin_topes = [replace(c, active=False) if c.key in LIMITES else c for c in constraints]
+refs: dict[str, float] = {}
+for key, obj in ((COSTE, "precio"), (PESO, "peso")):
+    best = _solve(cat, cat_mtime, sin_topes, frozenset(S.excluded), S.price_overrides, S.max_g, S.diet,
+                  cast(Objective, obj), None)
+    if best.feasible and best.totals[key].value > 0:
+        refs[key] = best.totals[key].value
 prev = st.session_state.get("prev")
 st.session_state.prev = sol if sol.feasible else prev
 
@@ -164,30 +209,43 @@ st.caption(f"{len(cat)} productos de Mercadona (Barcelona)"
 # ---------- alimentos ----------
 selected: list[tuple[str, str, float]] = []  # (id, nombre, gramos) elegidos en la lista
 if not sol.feasible:
-    labels = [BY_KEY[k].label for k in sol.blocking] or ["el cálculo falló"]
+    labels = [LABELS.get(k, k) for k in sol.blocking] or ["el cálculo falló"]
     st.error("No hay ninguna dieta que cumpla todos los objetivos. Lo impiden: **" + ", ".join(labels) + "**.")
     st.markdown("Puedes desactivar o volver al valor EFSA del objetivo que lo bloquea, permitir más gramos por "
                 "alimento o quitar vetos.")
     cols = st.columns(min(len(sol.blocking), 4) or 1)
     for i, k in enumerate(sol.blocking):
         col_ = cols[i % len(cols)]
-        if k in S.constraint_edits and col_.button(f"{BY_KEY[k].label}: volver a EFSA", key=f"efsa_{k}"):
+        if k == N_FOODS:
+            if col_.button("Quitar el máximo de alimentos", key="off_n"):
+                S.max_foods = 0
+                save_and_rerun()
+            continue
+        if k in LIMITES:
+            if col_.button(f"Quitar el tope de {LABELS[k].lower()}", key=f"off_{k}"):
+                S.constraint_edits.pop(k, None)
+                save_and_rerun()
+            continue
+        if k in S.constraint_edits and col_.button(f"{LABELS[k]}: volver a EFSA", key=f"efsa_{k}"):
             S.constraint_edits.pop(k)
             save_and_rerun()
-        if col_.button(f"Desactivar {BY_KEY[k].label}", key=f"off_{k}"):
+        if col_.button(f"Desactivar {LABELS[k]}", key=f"off_{k}"):
             S.constraint_edits.setdefault(k, {})["active"] = False
             save_and_rerun()
 else:
     d = compare(prev, sol) if prev else None
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3, c4 = st.columns(4)
     c1.metric("Coste al día", eur(sol.cost_day), delta=(eur(d.cost_delta) if d and abs(d.cost_delta) > 0.005 else None),
               delta_color="inverse")
     c2.metric("Coste a la semana", eur(sol.cost_day * 7))
-    c3.metric("Alimentos", len(sol.portions))
+    c3.metric("Peso de compra", f"{num(sol.grams_day, 0)} g",
+              delta=(f"{num(d.grams_delta, 0)} g" if d and abs(d.grams_delta) >= 1 else None), delta_color="inverse",
+              help="Gramos al día tal como se venden: legumbres, arroz y pasta cuentan en seco.")
+    c4.metric("Alimentos", len(sol.portions))
     apagados = [c for c in constraints if c.key in SIN_PESCADO and not c.active]
     if apagados and S.diet != "omnivora":
-        omni = solve(cat, constraints, excluded=frozenset(S.excluded), price_overrides=S.price_overrides,
-                     max_g=S.max_g, diet="omnivora")
+        omni = _solve(cat, cat_mtime, constraints, frozenset(S.excluded), S.price_overrides, S.max_g, "omnivora",
+                      S.objective, S.max_foods or None)
         st.caption(f"Este precio no incluye el mínimo de {', '.join(c.label for c in apagados)}, que sin pescado solo "
                    "se cubre con un suplemento (p. ej. de algas)."
                    + (f" Con los mismos objetivos, la omnívora costaría {eur(omni.cost_day)}."
@@ -226,7 +284,7 @@ else:
                 st.session_state["ver_nutriente"] = st.session_state.pop("_pick")
             ver = st.selectbox("Barras", ["gramos"] + [c.key for c in constraints], key="ver_nutriente",
                                format_func=lambda k: "Gramos de cada alimento" if k == "gramos"
-                               else f"Quién aporta: {BY_KEY[k].label}",
+                               else f"Quién aporta: {LABELS[k]}",
                                help="También puedes hacer clic en el nombre de un nutriente en el gráfico de abajo.")
             sel_ids = {i for i, _, _ in selected}
             if ver == "gramos":
@@ -274,7 +332,7 @@ if sol.feasible and "estimados" in info:
     for p in sol.portions:
         est_keys |= set(filter(None, str(info["estimados"].get(p.id, "")).split(",")))
 rows = nutrient_rows(base, constraints, sol, contrib=contrib, defaults=defaults, estimated=est_keys,
-                     contrib_partial=contrib_partial)
+                     contrib_partial=contrib_partial, refs=refs)
 nombre_sel = (selected[0][1] if len(selected) == 1 else f"{len(selected)} alimentos") if selected else None
 res = rangos_chart(data={"axis_max": AXIS_MAX, "rows": rows, "selected": nombre_sel,
                          "picked": st.session_state.get("ver_nutriente")},
@@ -286,7 +344,7 @@ if res.pick and res.pick["key"] != st.session_state.get("ver_nutriente"):
 if res.move:
     m = res.move
     set_edit(m["key"], drag_edit(defaults_by[m["key"]], m.get("from"), float(m["pct"]),
-                                      ref=reference(next(b for b in base if b.key == m["key"]))))
+                                 ref=refs.get(m["key"]) or reference(next(b for b in base if b.key == m["key"]))))
     save_and_rerun()
 if res.reset:
     S.constraint_edits.pop(res.reset["key"], None)

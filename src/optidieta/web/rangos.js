@@ -2,8 +2,10 @@
 // data = {axis_max, rows: [...], selected, picked} (ver optidieta.rangos.nutrient_rows). Al soltar: trigger "move"
 // {key, pct, from}; doble clic en el nombre: "reset" {key}; clic en el nombre: "pick" {key}.
 
-const fmt = (v) =>
-  v.toLocaleString("es-ES", { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 1 ? 1 : 2 });
+const fmt = (v, unit) =>
+  unit === "€"
+    ? v.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : v.toLocaleString("es-ES", { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 1 ? 1 : 2 });
 
 export default function (component) {
   const { data, parentElement, setTriggerValue } = component;
@@ -46,13 +48,17 @@ export default function (component) {
     const row = el("div", "row" + (r.active ? "" : " inactive") + (r.edited ? " edited" : "")
       + (data.picked === r.key ? " picked" : ""), root);
     const lab = el("div", "lab", row, (r.warn ? "⚠ " : r.estimated ? "≈ " : "") + r.label);
-    lab.title = "Clic: qué alimentos lo aportan" + (r.edited ? " · doble clic: volver al objetivo EFSA" : "");
+    lab.title = "Clic: qué alimentos lo aportan"
+      + (r.edited ? (r.band ? " · doble clic: volver al objetivo EFSA" : " · doble clic: quitar el tope") : "");
     lab.addEventListener("click", () => setTriggerValue("pick", { key: r.key }));
     lab.addEventListener("dblclick", () => r.edited && setTriggerValue("reset", { key: r.key }));
 
     const track = el("div", "track", row);
     el("div", "ref", track).style.left = left(100);
+    // Coste y peso: sin banda sana; el 100 % es lo mínimo que se puede conseguir con los objetivos actuales.
+    if (!r.band) track.title = `100 % = lo mínimo posible con tus objetivos (${fmt(r.ref, r.unit)} ${r.unit})`;
     const band = el("div", "band" + (r.band_hi == null ? " open" : ""), track);
+    if (!r.band) band.style.display = "none";
     band.style.left = left(r.band_lo);
     band.style.width = `calc(${left(r.band_hi ?? AX)} - ${left(r.band_lo)})`;
     if (r.band_hi == null && r.active) {
@@ -87,7 +93,8 @@ export default function (component) {
       const share = r.contrib_share != null ? ` (${Math.round(r.contrib_share * 100)} %)` : "";
       el("span", "aporte", val, ` aporta ${r.contrib_txt ?? "—"}${share}`);
     } else {
-      el("span", "obj", val, r.edited ? ` tu obj. ${r.target_txt}` : r.target_shown ? ` obj. ${r.target_txt}` : ` EFSA ${r.range_txt}`);
+      const libre = r.band ? ` EFSA ${r.range_txt}` : " sin tope";
+      el("span", "obj", val, r.edited ? ` tu obj. ${r.target_txt}` : r.target_shown ? ` obj. ${r.target_txt}` : libre);
     }
 
     if (r.value == null) continue;
@@ -103,7 +110,7 @@ export default function (component) {
     const show = (p) => {
       cur = clamp(p);
       dot.style.left = left(cur);
-      main.textContent = `→ ${fmt((cur / 100) * r.ref)} ${r.unit}`;
+      main.textContent = `→ ${fmt((cur / 100) * r.ref, r.unit)} ${r.unit}`;
       row.classList.add("dragging");
     };
     const commit = () => {

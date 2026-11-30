@@ -34,7 +34,7 @@ app.py              → Streamlit, una página: barra lateral (dieta, perfil, re
 | `catalog.py` | Une las fuentes. Prioridad: etiqueta de Mercadona > OFF > BEDCA. Completa huecos con otros ids BEDCA del mismo nombre |
 | `estimate.py` | Rellena grasa, saturada y azúcares por mediana de subcategoría o categoría; EPA+DHA = 0 en veganos; columna `estimados` |
 | `targets.py` + `data/targets_efsa.json` | Objetivos EFSA por sexo, edad y peso; `apply_margin` (margen de seguridad) y `for_diet` (apaga lo que exige pescado) |
-| `optimizer.py` | LP con `scipy.linprog` (HiGHS). Si no es factible, un LP elástico dice qué lo bloquea. Productos del mismo alimento BEDCA (o mismo nombre) cuentan como uno: se queda el formato más barato |
+| `optimizer.py` | LP con `scipy.linprog` (HiGHS) que minimiza precio o peso de compra; número de alimentos (objetivo o máximo) con `scipy.optimize.milp`. Si no es factible, un LP elástico dice qué lo bloquea. Productos del mismo alimento BEDCA (o mismo nombre) cuentan como uno: se queda el formato más barato |
 | `rangos.py`, `web/rangos.{js,css}` | Gráfico de nutrientes: datos puros (filas, aporte de alimentos, arrastre → objetivo) y componente `st.components.v2` |
 | `state.py`, `ui.py`, `app.py` | Estado del usuario en `data/estado.json` e interfaz |
 
@@ -49,6 +49,16 @@ Todo está en una página, como pidió el usuario.
 - Gráfico de nutrientes: cada uno en % de su referencia EFSA, banda verde con el rango sano, punto con el valor de la dieta. Arrastrar fija un mínimo (derecha) o un máximo (izquierda); doble clic en el nombre vuelve a EFSA; clic en el nombre cambia las barras a qué alimentos lo aportan. Con alimentos seleccionados, una barra azul muestra lo que aportan entre todos. ⚠ = falta el dato en algún alimento elegido; ≈ = hay estimación.
 - Plegadas al final: tabla de nutrientes, editor de objetivos, catálogo con vetos y precios propios.
 - En vegetariana y vegana, bajo el coste se avisa de que el precio no incluye el omega-3 y de cuánto costaría la omnívora con los mismos objetivos. El usuario vio la vegetariana más barata que la omnívora y lo señaló como un sinsentido; el aviso lo explica.
+
+## Qué se minimiza
+
+La barra lateral elige qué minimizar: precio, peso de compra o número de alimentos. Hay además un máximo de alimentos distintos (0 = sin límite).
+
+- El peso es el de compra: legumbres, arroz y pasta cuentan en seco. Por eso la dieta de menos peso tira de leche en polvo, legumbre seca, frutos secos y sardinas.
+- Coste (`coste_eur`) y peso (`peso_g`) son restricciones como un nutriente más (`targets.cap_constraints`), apagadas por defecto. En el gráfico van en el grupo "Límites", sin banda; su 100 % es lo mínimo posible con los objetivos actuales y sin topes. Arrastrar a la izquierda fija un tope.
+- Si la dieta sería posible sin los topes, el LP elástico solo deja violar los topes, para que el aviso diga "Coste" o "Peso" y no un nutriente.
+- Número de alimentos: primero el mínimo de alimentos, luego la más barata con ese número. El entero va con un 1 % de holgura (`MIP_GAP`) y tarda de 2 a 7 s; la app guarda en caché cada cálculo (`_solve`).
+- Perfil por defecto, omnívora, 500 g por alimento: precio 1,84 €/día y 1.169 g; peso 655 g y 5,06 €/día; número de alimentos 3 (arroz integral, espinaca, sardinas) a 4,44 €/día; máximo de 6 alimentos 2,02 €/día. Con 1,25 veces el coste mínimo como tope, el peso baja a 723 g.
 
 ## Datos actuales
 

@@ -5,11 +5,12 @@ from collections.abc import Mapping, Set
 
 from optidieta.nutrients import col
 from optidieta.optimizer import Solution
-from optidieta.targets import Constraint
+from optidieta.targets import COSTE, LIMITES, PESO, Constraint
 
 AXIS_MAX = 300.0  # % de la referencia; lo que pase de aquí se dibuja en el borde
 
 GRUPOS = {
+    "Límites": [COSTE, PESO],
     "Energía y macronutrientes": ["energia_kcal", "proteina_g", "hidratos_g", "azucares_g", "fibra_g", "grasa_g",
                                   "grasa_sat_g", "epa_dha_mg", "colesterol_mg"],
     "Minerales": ["sodio_mg", "cloruro_mg", "potasio_mg", "calcio_mg", "magnesio_mg", "fosforo_mg", "hierro_mg",
@@ -54,17 +55,22 @@ def _num(x: float) -> str:
     return f"{x:,.{d}f}".replace(",", " ").replace(".", ",")
 
 
+def _txt(v: float, unit: str) -> str:
+    return (f"{v:.2f}".replace(".", ",") if unit == "€" else _num(v)) + f" {unit}"
+
+
 def _pct(v: float | None, ref: float) -> float | None:
     return None if v is None else v / ref * 100
 
 
 def range_text(c: Constraint) -> str:
     lo, hi = to_display(c, c.min), to_display(c, c.max)
+    f = (lambda v: _txt(v, c.unit).removesuffix(" €")) if c.unit == "€" else _num
     if lo is not None and hi is not None:
-        return f"{_num(lo)}–{_num(hi)}"
+        return f"{f(lo)}–{f(hi)}"
     if lo is not None:
-        return f"≥ {_num(lo)}"
-    return f"≤ {_num(hi)}" if hi is not None else "—"
+        return f"≥ {f(lo)}"
+    return f"≤ {f(hi)}" if hi is not None else "—"
 
 
 def _edited(c: Constraint, b: Constraint) -> bool:
@@ -76,6 +82,12 @@ def food_contrib(food: Mapping, grams: float, constraints: list[Constraint], sol
     kcal = sol.totals["energia_kcal"].value if "energia_kcal" in sol.totals else 0
     out: dict[str, float | None] = {}
     for c in constraints:
+        if c.key == PESO:
+            out[c.key] = grams
+            continue
+        if c.key == COSTE:
+            out[c.key] = float(food["precio_100g"]) * grams / 100
+            continue
         v = food.get(col(c.key))
         if v is None or (isinstance(v, float) and math.isnan(v)):
             out[c.key] = None
@@ -101,30 +113,33 @@ def combine_contrib(parts: list[Mapping[str, float | None]]) -> tuple[dict[str, 
 
 def nutrient_rows(base: list[Constraint], constraints: list[Constraint], sol: Solution,
                   contrib: Mapping[str, float | None] | None = None, defaults: list[Constraint] | None = None,
-                  estimated: Set[str] = frozenset(), contrib_partial: Set[str] = frozenset()) -> list[dict]:
+                  estimated: Set[str] = frozenset(), contrib_partial: Set[str] = frozenset(),
+                  refs: Mapping[str, float] = {}) -> list[dict]:
     """Filas del gráfico. `base` (EFSA) da la banda y la escala; `defaults` (EFSA con margen) dice qué objetivos
     ha cambiado el usuario; `estimated` son los nutrientes en los que algún alimento elegido lleva un valor estimado.
+    Los topes de coste y peso no tienen banda: su 100 % viene en `refs` (el mejor valor posible) y sin él no hay fila.
     """
     base_by = {b.key: b for b in base}
     def_by = {d.key: d for d in (defaults or base)}
     rows = []
     for c in constraints:
         b, d = base_by[c.key], def_by[c.key]
-        ref = reference(b)
+        cap = c.key in LIMITES
+        ref = refs.get(c.key) if cap else reference(b)
         if ref is None:
             continue
         val = diet_value(c, sol)
         lo, hi = _pct(to_display(b, b.min), ref), _pct(to_display(b, b.max), ref)
         p = _pct(val, ref)
         status = None
-        if p is not None:
+        if p is not None and not cap:
             status = "bajo" if lo is not None and p < lo - 0.5 else "alto" if hi is not None and p > hi + 0.5 else "ok"
         t = sol.totals.get(c.key)
         cv = contrib.get(c.key) if contrib else None
         rows.append({
             "key": c.key, "label": c.label, "unit": c.unit, "group": _GRUPO.get(c.key, "Otros"), "ref": ref,
-            "band_lo": lo or 0.0, "band_hi": hi, "value": p,
-            "value_txt": None if val is None else f"{_num(val)} {c.unit}",
+            "band": not cap, "band_lo": lo or 0.0, "band_hi": hi, "value": p,
+            "value_txt": None if val is None else _txt(val, c.unit),
             "range_txt": range_text(b), "active": c.active, "status": status,
             "edited": _edited(c, d), "target_shown": _edited(c, b),
             "target_lo": _pct(to_display(c, c.min), ref), "target_hi": _pct(to_display(c, c.max), ref),
@@ -140,7 +155,7 @@ def nutrient_rows(base: list[Constraint], constraints: list[Constraint], sol: So
 def _contrib_txt(v: float | None, c: Constraint, partial: Set[str]) -> str:
     if v is None:
         return "sin dato"
-    return ("≥ " if c.key in partial else "") + f"{_num(v)} {c.unit}"
+    return ("≥ " if c.key in partial else "") + _txt(v, c.unit)
 
 
 def drag_edit(base: Constraint, current_pct: float | None, new_pct: float, ref: float | None = None) -> dict:

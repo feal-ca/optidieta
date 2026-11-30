@@ -1,4 +1,4 @@
-from optidieta.state import UserState, apply_edits, load_state, save_state
+from optidieta.state import MAX_FOODS, UserState, apply_edits, load_state, save_state
 from optidieta.targets import Profile, default_constraints
 
 
@@ -37,3 +37,15 @@ def test_state_out_of_range_values_fall_back_per_field(tmp_path):
     assert s.profile == Profile("h", 18, 200.0)
     assert s.diet == "omnivora" and s.excluded == {"7"}
     assert s.max_g == 1500.0 and s.margen == 0.3  # el deslizador llega al 30 %
+
+
+def test_state_objective_and_max_foods(tmp_path):
+    s = UserState.default()
+    s.objective, s.max_foods = "peso", 6
+    f = tmp_path / "e.json"
+    save_state(s, f)
+    assert load_state(f) == s
+    f.write_text('{"profile": {"sexo": "h", "edad": 30, "peso_kg": 70}, "objective": "sabor", "max_foods": 999}',
+                 encoding="utf-8")
+    s2 = load_state(f)
+    assert s2.objective == "precio" and s2.max_foods == MAX_FOODS[1]
