@@ -64,3 +64,14 @@ def test_temporada():
     assert temporada(receta(ing(189), ing(2403)), tabla) == frozenset(range(1, 13))
     assert temporada(receta(ing(189), ing(2234, 30, "opcional")), tabla) == frozenset(range(1, 13))
     assert temporada(receta(ing(2421), ing(2234)), {2421: frozenset({1}), 2234: frozenset({7})}) == frozenset()
+
+
+def test_omitido_de_origen_animal_impide_vegetariana():
+    caldo = dataclasses.replace(ing(189, 2), alimento_id=0, texto="½ pastilla de caldo de pollo",
+                                falta="caldo de pollo")
+    d = dietas(receta(ing(189), ing(2403), caldo), ALIMENTOS)
+    assert "vegetariana" not in d and "vegana" not in d and "sin_gluten" in d
+    vainilla = dataclasses.replace(ing(189, 1), alimento_id=0, texto="vainilla", falta="esencia de vainilla")
+    assert "vegana" in dietas(receta(ing(189), vainilla), ALIMENTOS)
+    miel = dataclasses.replace(ing(189, 2), alimento_id=0, texto="unas gotas de miel de caña", falta="miel de caña")
+    assert "vegana" not in dietas(receta(ing(189), miel), ALIMENTOS)

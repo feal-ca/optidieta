@@ -145,3 +145,12 @@ def test_energia_segun_tipo_de_plato():
     postre = lentejas(ingredientes=(ing("zanahoria", 2424, 150),), tipo_plato="postre")  # 60 kcal, 150 g
     assert problemas(postre, ALIMENTOS, KCAL) == []
     assert any("tipo de plato" in p for p in problemas(lentejas(tipo_plato="entrante"), ALIMENTOS, KCAL))
+
+
+def test_ingrediente_menor_que_falta_no_bloquea():
+    r = lentejas()
+    vainilla = Ingrediente("1 cucharadita de esencia de vainilla", 0, 1.5, "nucleo", 1.35, 1.65,
+                           falta="esencia de vainilla")
+    assert problemas(dataclasses.replace(r, ingredientes=(*r.ingredientes, vainilla)), ALIMENTOS, KCAL) == []
+    queso = Ingrediente("100 g de queso crema", 0, 25, "nucleo", 22.5, 27.5, falta="queso crema")
+    assert problemas(dataclasses.replace(r, ingredientes=(*r.ingredientes, queso)), ALIMENTOS, KCAL)

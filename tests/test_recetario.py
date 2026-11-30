@@ -158,3 +158,9 @@ def test_normalizar_todas_para_tras_fallos_seguidos():
 def test_compilar_lleva_tipo_de_plato():
     rec, _, _ = comp([lentejas(tipo_plato="unico")])
     assert list(rec.tipo_plato) == ["unico"]
+
+
+def test_ingrediente_menor_que_falta_se_omite():
+    r = lentejas(ingredientes=(*lentejas().ingredientes, ing(0, 2, "nucleo", falta="bicarbonato", lo=1.8, hi=2.2)))
+    rec, ings, rev = comp([r])
+    assert rev.empty and list(rec.omitidos) == ["bicarbonato"] and 0 not in set(ings.alimento_id)
