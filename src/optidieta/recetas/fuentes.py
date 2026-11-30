@@ -317,7 +317,9 @@ def duracion_min(s: str) -> int | None:
 
 def _partir_comas(s: str) -> list[str]:
     """Parte por comas que no estén entre paréntesis."""
-    out, buf, nivel = [], [], 0
+    out: list[str] = []
+    buf: list[str] = []
+    nivel = 0
     for c in s:
         nivel += (c == "(") - (c == ")")
         if c == "," and nivel <= 0:
