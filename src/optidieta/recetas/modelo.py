@@ -25,6 +25,7 @@ class Ingrediente:
     g_max: float
     grupo_equiv: str = ""
     g_estimado: bool = False
+    falta: str = ""  # alimento genérico que no está en alimentos.csv (alimento_id = 0)
 
 
 @dataclass(frozen=True)
@@ -78,7 +79,9 @@ def problemas(r: Receta, alimentos: Mapping[int, Alimento], kcal_100g: Mapping[i
     kcal = gramos = 0.0
     for i in r.ingredientes:
         nombre = f"«{i.texto}»"
-        if i.alimento_id not in alimentos:
+        if i.falta:
+            out.append(f"{nombre}: falta el alimento «{i.falta}» en alimentos.csv")
+        elif i.alimento_id not in alimentos:
             out.append(f"{nombre}: alimento {i.alimento_id} no existe en alimentos.csv revisado")
         if i.papel not in PAPELES:
             out.append(f"{nombre}: papel no válido {i.papel!r}")

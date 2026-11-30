@@ -111,3 +111,10 @@ def test_tiempos():
     assert any("tiempo" in p for p in problemas(lentejas(activo_min=0, total_min=30), ALIMENTOS, KCAL))
     assert any("tiempo" in p for p in problemas(lentejas(activo_min=10, total_min=700), ALIMENTOS, KCAL))
     assert any("raciones" in p for p in problemas(lentejas(raciones=0), ALIMENTOS, KCAL))
+
+
+def test_alimento_que_falta_se_nombra():
+    r = lentejas()
+    falta = Ingrediente("100 g de chorizo", 0, 25, "nucleo", 22.5, 27.5, falta="chorizo")
+    ps = problemas(dataclasses.replace(r, ingredientes=(*r.ingredientes, falta)), ALIMENTOS, KCAL)
+    assert ps == ["«100 g de chorizo»: falta el alimento «chorizo» en alimentos.csv"]
