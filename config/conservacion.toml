@@ -1,0 +1,47 @@
+# Conservación y días de vida útil desde la compra, por subcategoría de Mercadona.
+# Un nombre con "congelad" pasa a congelado (90 días); la leche fresca, a refrigerado (5 días).
+# Subcategorías que no estén aquí: refrigerado, 5 días.
+[subcategorias]
+31 = ["fresco", 2]       # Pescado fresco
+32 = ["fresco", 2]       # Marisco
+37 = ["fresco", 3]       # Cerdo
+38 = ["fresco", 3]       # Aves y pollo
+40 = ["fresco", 3]       # Vacuno
+42 = ["fresco", 3]       # Conejo y cordero
+44 = ["fresco", 3]       # Hamburguesas y picadas
+28 = ["fresco", 4]       # Lechuga y ensalada preparada
+27 = ["fresco", 7]       # Fruta
+29 = ["fresco", 7]       # Verdura
+59 = ["fresco", 2]       # Pan de horno
+53 = ["refrigerado", 10] # Queso untable, fresco y especialidades
+36 = ["refrigerado", 10] # Salazones y ahumados
+103 = ["refrigerado", 14] # Yogures desnatados
+104 = ["refrigerado", 14] # Yogures naturales y sabores
+109 = ["refrigerado", 14] # Yogures griegos
+106 = ["refrigerado", 14] # Postres de soja
+77 = ["refrigerado", 21]  # Huevos
+54 = ["refrigerado", 30]  # Queso curado, semicurado y tierno
+56 = ["refrigerado", 30]  # Queso lonchas, rallado y en porciones
+75 = ["refrigerado", 30]  # Mantequilla y margarina
+72 = ["conserva", 90]     # Leche y bebidas vegetales (UHT)
+60 = ["seco", 14]         # Pan de molde y otras especialidades
+62 = ["seco", 14]         # Pan tostado y rallado
+34 = ["congelado", 90]    # Pescado congelado
+145 = ["congelado", 90]   # Congelados: fruta y verdura
+149 = ["congelado", 90]   # Congelados: pescado
+122 = ["conserva", 365]   # Atún y otras conservas de pescado
+123 = ["conserva", 365]   # Berberechos y mejillones
+126 = ["conserva", 365]   # Tomate
+127 = ["conserva", 365]   # Conservas de verdura y frutas
+129 = ["conserva", 365]   # Sopa y caldo
+135 = ["conserva", 365]   # Aceitunas y encurtidos
+112 = ["seco", 365]       # Aceite, vinagre y sal
+115 = ["seco", 365]       # Especias
+118 = ["seco", 365]       # Arroz
+120 = ["seco", 365]       # Pasta y fideos
+121 = ["seco", 365]       # Legumbres
+133 = ["seco", 365]       # Frutos secos y fruta desecada
+69 = ["seco", 365]        # Harina y preparado repostería
+78 = ["seco", 365]        # Cereales
+89 = ["seco", 365]        # Azúcar y edulcorante
+90 = ["seco", 365]        # Mermelada y miel
