@@ -164,3 +164,10 @@ def test_ingrediente_menor_que_falta_se_omite():
     r = lentejas(ingredientes=(*lentejas().ingredientes, ing(0, 2, "nucleo", falta="bicarbonato", lo=1.8, hi=2.2)))
     rec, ings, rev = comp([r])
     assert rev.empty and list(rec.omitidos) == ["bicarbonato"] and 0 not in set(ings.alimento_id)
+
+
+def test_muestra_redondea_rangos():
+    r = lentejas(ingredientes=(ing(189, 56.25, lo=50.625, hi=61.875), *lentejas().ingredientes[1:]))
+    rec, ings, _ = comp([r])
+    _, html = muestra(rec, ings, {}, 1, seed=0)
+    assert "50.6–61.9" in html and "50.625" not in html

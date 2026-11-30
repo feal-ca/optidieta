@@ -98,7 +98,8 @@ def muestra(recetas: pd.DataFrame, ingredientes: pd.DataFrame, originales: Mappi
         for i in ingredientes[ingredientes.receta_id == r.id].sort_values("orden").itertuples():
             nombre = alimentos[i.alimento_id].bedca_nombre if alimentos and i.alimento_id in alimentos else ""
             filas_ing.append(f"<tr><td>{_e(i.texto)}</td><td>{i.alimento_id} {_e(nombre)}</td>"
-                             f"<td>{i.g_racion:g}{' ≈' if i.g_estimado else ''}</td><td>{i.g_min:g}–{i.g_max:g}</td>"
+                             f"<td>{round(i.g_racion, 1):g}{' ≈' if i.g_estimado else ''}</td>"
+                             f"<td>{round(i.g_min, 1):g}–{round(i.g_max, 1):g}</td>"
                              f"<td>{i.papel} {_e(i.grupo_equiv)}</td></tr>")
         der = (f"<h3>{_e(r.nombre)}</h3><p>{r.raciones} raciones{' (estimadas)' if r.raciones_estimadas else ''} · "
                f"{r.activo_min}/{r.total_min} min{' (estimado)' if r.tiempo_estimado else ''} · nevera "
