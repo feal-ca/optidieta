@@ -80,3 +80,9 @@ def test_schema_limita_ids_y_grupos():
     ing = schema(ALIMENTOS, EQ)["properties"]["ingredientes"]["items"]["properties"]
     assert set(ing["alimento_id"]["enum"]) == {189, 2403, 2543, 866, None}
     assert set(ing["grupo_equiv"]["enum"]) == {"legumbre_seca", ""}
+
+
+def test_grupo_equiv_solo_en_sustituibles(tmp_path):
+    salida = {**SALIDA, "ingredientes": [{**SALIDA["ingredientes"][0], "papel": "nucleo"}, *SALIDA["ingredientes"][1:]]}
+    r = normalizar(BRUTA, ALIMENTOS, MEDIDAS, EQ, tmp_path, run=runner(salida, []))
+    assert r is not None and r.ingredientes[0].papel == "nucleo" and r.ingredientes[0].grupo_equiv == ""

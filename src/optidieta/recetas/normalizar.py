@@ -106,7 +106,9 @@ def _receta(b: RecetaBruta, d: dict, alimentos: Mapping[int, Alimento]) -> Recet
         lo, hi = rango_por_defecto(x["papel"], grupo, g) if x["papel"] in PAPELES else (g, g)
         if x.get("g_min") is not None and x.get("g_max") is not None:
             lo, hi = float(x["g_min"]), float(x["g_max"])
-        ings.append(Ingrediente(x["texto"], aid, g, x["papel"], lo, hi, x.get("grupo_equiv") or "",
+        # el modelo a veces pone grupo en un ingrediente que no marca como sustituible: el papel manda
+        grupo_equiv = (x.get("grupo_equiv") or "") if x["papel"] == "sustituible" else ""
+        ings.append(Ingrediente(x["texto"], aid, g, x["papel"], lo, hi, grupo_equiv,
                                 bool(x.get("g_estimado")), falta))
     return Receta(id=b.id, nombre=d["nombre"], fuente=b.fuente, url=b.url, adaptada_de=b.adaptada_de,
                   raciones=int(d["raciones"]), raciones_estimadas=bool(d["raciones_estimadas"]),
