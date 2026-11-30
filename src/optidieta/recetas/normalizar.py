@@ -51,7 +51,10 @@ REGLAS = """Normalizas recetas para un planificador de menús semanales. Devuelv
 - es_receta=false si el texto no es una receta que se cocine o monte en casa (una salsa sola, una bebida
   alcohólica, un índice, una receta sin ingredientes). Entonces no hace falta nada más.
 - Todo en castellano: nombre, texto de cada ingrediente y pasos (traduce del catalán si hace falta).
-- raciones: las de la receta; si no lo dice, estímalas y pon raciones_estimadas=true.
+- raciones: las de la receta; si no lo dice, estímalas y pon raciones_estimadas=true. Si con las raciones que
+  dice la receta las cantidades por persona son desmesuradas para un adulto (más de unos 120 g de pasta, arroz o
+  legumbre en crudo, más de 250 g de carne o pescado, más de 60 g de queso curado, más de 30 g de aceite), las
+  raciones de la fuente están mal: usa las que salen de cantidades normales y pon raciones_estimadas=true.
 - Cada ingrediente comestible, con alimento_id de la LISTA DE ALIMENTOS. Elige el alimento en el mismo estado
   que pide la receta (seco/en conserva/congelado/fresco, crudo). Si ninguno es razonable (chorizo, jamón, nata,
   tofu, vino…), alimento_id=null y en falta el nombre genérico del alimento. No lo sustituyas por otro parecido.

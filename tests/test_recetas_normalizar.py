@@ -72,6 +72,7 @@ def test_prompt_incluye_medidas_y_alimentos():
     assert "Cebolla y cebolleta | unidad (mediana) | 150" in s
     assert "legumbre_seca: 189" in s
     assert "vinagre de Jerez" in s  # una variedad del mismo alimento no es una sustitución
+    assert "raciones de la fuente están mal" in s  # 400 g de pasta "para 2" son 4 raciones
     p = prompt(BRUTA)
     assert "Llenties estofades" in p and "4 raciones" in p and "320 g de llenties" in p
 
