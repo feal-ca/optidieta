@@ -10,7 +10,10 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+from optidieta.alimentos import load_alimentos
 from optidieta.catalog import build_catalog
+from optidieta.catalog_schema import validate_catalog
+from optidieta.conservacion import load_conservacion
 from optidieta.mapping import merge, propose, read_mapping, write_mapping
 from optidieta.sources import bedca, etiqueta, mercadona, off, usda
 
@@ -28,7 +31,7 @@ def paths() -> dict[str, Path]:
         "off": d / "raw" / "off", "etiquetas": d / "raw" / "etiquetas", "products": d / "raw" / "products.json",
         "bedca_frame": d / "raw" / "bedca.parquet", "usda": d / "raw" / "usda", "alimentos": d / "alimentos.csv",
         "mapping": d / "mapping.csv", "catalog": d / "catalog.parquet",
-        "subcats": ROOT / "config" / "subcategorias.toml",
+        "subcats": ROOT / "config" / "subcategorias.toml", "conservacion": ROOT / "config" / "conservacion.toml",
     }
 
 
@@ -170,8 +173,17 @@ def cmd_build(args) -> None:
     p = paths()
     reparse_bedca(p)
     prods = load_products(p)
+    d = usda.csv_dir(p["usda"])
+    fecha = p["merca"] / "fetched_at.txt"
     cat, rep = build_catalog(prods, pd.read_parquet(p["bedca_frame"]), read_mapping(p["mapping"]),
-                             labels_for(prods, p["off"]), merca_labels_for(prods, p["etiquetas"]))
+                             labels_for(prods, p["off"]), merca_labels_for(prods, p["etiquetas"]),
+                             alimentos=load_alimentos(p["alimentos"]), usda=usda.load_values(d) if d else None,
+                             conservacion_tabla=load_conservacion(p["conservacion"]),
+                             un_ingrediente=mercadona.load_un_ingrediente(p["subcats"]),
+                             precio_fecha=fecha.read_text(encoding="utf-8").strip() if fecha.exists() else "")
+    probs = validate_catalog(cat)
+    if probs:
+        raise SystemExit("El catálogo no cumple el contrato:\n  " + "\n  ".join(probs))
     cat.to_parquet(p["catalog"])
     print(rep.texto())
     print(f"→ {p['catalog']}")

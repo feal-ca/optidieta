@@ -148,3 +148,100 @@ def test_canned_sardine_epa_from_raw_but_not_tuna():
     s, t = cat.set_index("id").loc["1"], cat.set_index("id").loc["2"]
     assert s[col("epa_dha_mg")] == 930.0 and "epa_dha_mg" in s["estimados"]
     assert not t[known_col("epa_dha_mg")]
+
+
+# --- contrato nuevo: envases, alérgenos, grupos, conservación, procedencia ---
+
+from optidieta.alimentos import Alimento  # noqa: E402
+from optidieta.catalog_schema import validate_catalog  # noqa: E402
+from optidieta.nutrients import source_col  # noqa: E402
+
+ARROZ = Alimento(1, "B1", "cereal_refinado", frozenset(), frozenset({"arsenico_arroz"}), 10)
+MERLUZA = Alimento(1, "B1", "pescado", frozenset({"pescado"}), frozenset(), None)
+TABLA = {120: ("seco", 365), 31: ("fresco", 2)}
+
+
+def build_nuevo(p, alimentos=None, usda=None, merca=None, un_ingrediente=frozenset({31})):
+    return build_catalog([p], BEDCA, pd.DataFrame([mrow(p.id)]), {}, merca or {}, alimentos={1: ARROZ}
+                         if alimentos is None else alimentos, usda=usda, conservacion_tabla=TABLA,
+                         un_ingrediente=set(un_ingrediente), precio_fecha="2026-11-30T10:00")
+
+
+def test_envase_y_conservacion():
+    p = product(id="1", subcategoria_id=120, precio_envase=0.85, envase_cantidad=0.5, envase_formato="kg")
+    cat, _ = build_nuevo(p)
+    r = cat.iloc[0]
+    assert r["envase_g"] == 500.0 and r["envase_precio"] == 0.85
+    assert r["conservacion"] == "seco" and r["vida_util_dias"] == 365
+    assert r["grupo"] == "cereal_refinado" and r["contaminantes"] == "arsenico_arroz"
+    assert r["tienda"] == "mercadona" and r["alimento_id"] == 1 and r["precio_fecha"] == "2026-11-30T10:00"
+
+
+def test_sin_envase_se_informa():
+    p = product(id="1", subcategoria_id=29, formato_ref="kg", envase_cantidad=1.0, envase_formato="ud")
+    cat, rep = build_nuevo(p)
+    assert math.isnan(cat.iloc[0]["envase_g"])
+    assert "1" in rep.sin_envase
+
+
+def test_compuesto_sin_alergenos():
+    p = product(id="1", subcategoria_id=117, ingredientes="", alergenos="")
+    cat, rep = build_nuevo(p)
+    r = cat.iloc[0]
+    assert r["alergenos_desconocidos"] and not r["sin_gluten"] and not r["sin_lactosa"]
+    assert "1" in rep.alergenos_desconocidos
+
+
+def test_un_ingrediente_hereda():
+    p = product(id="1", subcategoria_id=31, nombre="Merluza", ingredientes="", alergenos="")
+    cat, rep = build_nuevo(p, alimentos={1: MERLUZA})
+    r = cat.iloc[0]
+    assert r["alergenos"] == "pescado" and not r["alergenos_desconocidos"]
+    assert r["sin_gluten"] and r["sin_lactosa"]
+    assert rep.alergenos_desconocidos == []
+
+
+def test_declarado_con_trazas():
+    p = product(id="1", subcategoria_id=120, ingredientes="Sémola de trigo. Puede contener trazas de leche.",
+                alergenos="Contiene gluten.")
+    r = build_nuevo(p)[0].iloc[0]
+    assert r["alergenos"] == "gluten" and r["trazas"] == "leche"
+    assert not r["sin_gluten"] and r["sin_lactosa"]
+
+
+def test_sin_grupo():
+    p = product(id="1", subcategoria_id=120)
+    cat, rep = build_nuevo(p, alimentos={})
+    assert cat.iloc[0]["grupo"] == "sin_grupo" and "1" in rep.sin_grupo
+
+
+def test_usda_rellena_solo_desconocidos():
+    usda = pd.DataFrame({"descripcion": ["Rice"], col("vit_k_ug"): [5.0], col("colina_mg"): [float("nan")],
+                         col("ala_g"): [0.1], col("la_g"): [0.2]}, index=pd.Index([10], name="fdc_id"))
+    p = product(id="1", subcategoria_id=120)
+    cat, rep = build_nuevo(p, usda=usda)
+    r = cat.iloc[0]
+    assert r[col("vit_k_ug")] == 5.0 and r[source_col("vit_k_ug")] == "usda" and rep.con_usda == 1
+    assert not r[known_col("colina_mg")] and r[source_col("colina_mg")] == ""
+    lab = {"energia_kcal": 300.0, "proteina_g": 12.0, "grasa_g": 2.0, "hidratos_g": 50.0, "vit_k_ug": 9.0}
+    r2 = build_nuevo(p, usda=usda, merca={"1": lab})[0].iloc[0]
+    assert r2[col("vit_k_ug")] == 9.0 and r2[source_col("vit_k_ug")] == "mercadona"
+
+
+def test_procedencia():
+    b = pd.DataFrame([bedca_row(1, proteina_g=20.0, energia_kcal=150.0, hidratos_g=0.0, grasa_g=8.0),
+                      bedca_row(2, hierro_mg=2.0)])
+    b.loc[1, "bedca_nombre"] = "B1"
+    cat, _ = build_catalog([product(id="1", subcategoria_id=120)], b, pd.DataFrame([mrow("1")]), {},
+                           alimentos={1: ARROZ}, conservacion_tabla=TABLA)
+    r = cat.iloc[0]
+    assert r[source_col("proteina_g")] == "bedca"
+    assert r[source_col("hierro_mg")] == "bedca_mismo_nombre"
+    assert r[source_col("vit_c_mg")] == "" and not r[known_col("vit_c_mg")]
+    assert r[source_col("grasa_sat_g")] in ("estimado", "")
+    assert (r[source_col("grasa_sat_g")] == "estimado") == ("grasa_sat_g" in r["estimados"])
+
+
+def test_catalogo_valido():
+    p = product(id="1", subcategoria_id=120, envase_cantidad=0.5, envase_formato="kg")
+    assert validate_catalog(build_nuevo(p)[0]) == []

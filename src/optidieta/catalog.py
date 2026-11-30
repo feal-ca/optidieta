@@ -6,12 +6,17 @@ from pathlib import Path
 
 import pandas as pd
 
+from optidieta.alimentos import Alimento, grupo_producto
+from optidieta.allergens import etiqueta_sin_gluten, etiqueta_sin_lactosa, parse_alergenos
+from optidieta.catalog_schema import COLUMNS
+from optidieta.conservacion import conservacion
 from optidieta.diet import diet_flags
 from optidieta.estimate import fill_estimates
-from optidieta.nutrients import NUTRIENTS, col, known_col
-from optidieta.pricing import price_per_100g
+from optidieta.nutrients import NUTRIENTS, col, known_col, source_col
+from optidieta.pricing import package_grams, price_per_100g
 from optidieta.sources.mercadona import MercaProduct
 from optidieta.sources.off import label_is_plausible
+from optidieta.sources.usda import USDA_NUTRIENTS
 
 
 @dataclass
@@ -26,6 +31,10 @@ class BuildReport:
     sin_bedca: list[str] = field(default_factory=list)
     revisar_emparejamiento: list[str] = field(default_factory=list)
     duplicados: list[str] = field(default_factory=list)
+    sin_grupo: list[str] = field(default_factory=list)
+    sin_envase: list[str] = field(default_factory=list)
+    alergenos_desconocidos: list[str] = field(default_factory=list)
+    con_usda: int = 0
 
     def texto(self) -> str:
         return (f"Incluidos: {self.incluidos}\nSin revisar (fuera): {self.sin_revisar}\n"
@@ -38,7 +47,11 @@ class BuildReport:
                 f"Sin alimento BEDCA válido: {len(self.sin_bedca)} {self.sin_bedca[:20]}\n"
                 f"Filas duplicadas en mapping.csv (se usa la primera): {self.duplicados}\n"
                 f"Etiqueta de Mercadona muy lejos de BEDCA (revisar emparejamiento): "
-                f"{len(self.revisar_emparejamiento)} {self.revisar_emparejamiento[:20]}")
+                f"{len(self.revisar_emparejamiento)} {self.revisar_emparejamiento[:20]}\n"
+                f"Sin grupo de alimentos: {len(self.sin_grupo)} {self.sin_grupo[:20]}\n"
+                f"Sin tamaño de envase: {len(self.sin_envase)} {self.sin_envase[:20]}\n"
+                f"Alérgenos desconocidos: {len(self.alergenos_desconocidos)} {self.alergenos_desconocidos[:20]}\n"
+                f"Con algún valor de USDA: {self.con_usda}")
 
 
 def _flag(v, default: bool) -> bool:
@@ -50,10 +63,36 @@ def _flag(v, default: bool) -> bool:
     return default
 
 
+def _alergenos(p: MercaProduct, alimento: Alimento | None, un_ingrediente: set[int]) -> dict:
+    """Alérgenos del producto: los declarados; si no declara y es de un solo ingrediente, los del alimento."""
+    a = parse_alergenos(p.ingredientes, p.alergenos)
+    contiene, trazas, desconocidos = set(a.contiene), set(a.trazas), False
+    if not a.declarado:
+        if p.subcategoria_id in un_ingrediente:
+            contiene = set(alimento.alergenos) if alimento else set()
+        else:
+            desconocidos = True
+    sin_gluten = etiqueta_sin_gluten(p.nombre, p.ingredientes) or (
+        not desconocidos and "gluten" not in contiene | trazas)
+    sin_lactosa = etiqueta_sin_lactosa(p.nombre, p.ingredientes) or (not desconocidos and "leche" not in contiene)
+    return {"alergenos": ",".join(sorted(contiene)), "trazas": ",".join(sorted(trazas)),
+            "alergenos_desconocidos": desconocidos, "sin_gluten": sin_gluten, "sin_lactosa": sin_lactosa}
+
+
 def build_catalog(products: list[MercaProduct], bedca: pd.DataFrame, mapping: pd.DataFrame,
                   labels: Mapping[str, dict[str, float]],
-                  merca_labels: Mapping[str, dict[str, float]] | None = None) -> tuple[pd.DataFrame, BuildReport]:
-    """`merca_labels` (foto de la etiqueta de Mercadona) tiene prioridad sobre `labels` (Open Food Facts)."""
+                  merca_labels: Mapping[str, dict[str, float]] | None = None, *,
+                  alimentos: Mapping[int, Alimento] | None = None, usda: pd.DataFrame | None = None,
+                  conservacion_tabla: Mapping[int, tuple[str, int]] | None = None,
+                  un_ingrediente: set[int] | None = None,
+                  precio_fecha: str = "") -> tuple[pd.DataFrame, BuildReport]:
+    """`merca_labels` (foto de la etiqueta de Mercadona) tiene prioridad sobre `labels` (Open Food Facts).
+
+    USDA solo rellena lo que ni las etiquetas ni BEDCA saben. Cada nutriente conocido apunta su fuente en `s_<clave>`.
+    """
+    alimentos = alimentos or {}
+    tabla = dict(conservacion_tabla or {})
+    un_ingrediente = un_ingrediente or set()
     rep = BuildReport()
     by_id = {str(p.id): p for p in products}
     bedca_by_id = bedca.set_index("bedca_id")
@@ -94,22 +133,39 @@ def build_catalog(products: list[MercaProduct], bedca: pd.DataFrame, mapping: pd
             rep.sin_precio.append(mid)
             continue
         veg, vegan = diet_flags(p)
+        alimento = alimentos.get(int(bid))
+        envase = package_grams(p, None if pd.isna(g) else float(g), None)
+        if envase is None:
+            rep.sin_envase.append(mid)
+        grupo = grupo_producto(alimento, p.nombre)
+        if alimento is None:
+            rep.sin_grupo.append(mid)
+        cons, dias = conservacion(p, tabla)
         row = {
-            "id": mid, "nombre": p.nombre, "categoria": p.categoria, "subcategoria": p.subcategoria, "url": p.url,
-            "precio_100g": precio, "vegetariano": _flag(m.get("vegetariano"), veg),
-            "vegano": _flag(m.get("vegano"), vegan), "bedca_nombre": b["bedca_nombre"], "fuente_etiqueta": "bedca",
-            "estimados": "",
+            "id": mid, "tienda": "mercadona", "nombre": p.nombre, "categoria": p.categoria,
+            "subcategoria": p.subcategoria, "url": p.url, "precio_100g": precio, "precio_fecha": precio_fecha,
+            "envase_g": float("nan") if envase is None else float(envase), "envase_precio": float(p.precio_envase),
+            "envase_aprox": bool(p.envase_aprox), "vegetariano": _flag(m.get("vegetariano"), veg),
+            "vegano": _flag(m.get("vegano"), vegan), "alimento_id": int(bid), "bedca_nombre": b["bedca_nombre"],
+            "grupo": grupo, "contaminantes": ",".join(sorted(alimento.contaminantes)) if alimento else "",
+            "conservacion": cons, "vida_util_dias": int(dias), "ingredientes": p.ingredientes,
+            **_alergenos(p, alimento, un_ingrediente), "fuente_etiqueta": "bedca", "estimados": "",
         }
+        if row["alergenos_desconocidos"]:
+            rep.alergenos_desconocidos.append(mid)
         for n in NUTRIENTS:
             row[col(n.key)] = float(b[col(n.key)])
             row[known_col(n.key)] = bool(b[known_col(n.key)])
+            row[source_col(n.key)] = "bedca" if row[known_col(n.key)] else ""
             if not row[known_col(n.key)] and b["bedca_nombre"] in same_name[n.key].index:
                 row[col(n.key)] = float(same_name[n.key][b["bedca_nombre"]])
                 row[known_col(n.key)] = True
+                row[source_col(n.key)] = "bedca_mismo_nombre"
         eq = epa_equiv.get(b["bedca_nombre"])
         if not row[known_col("epa_dha_mg")] and eq in same_name["epa_dha_mg"].index:
             row[col("epa_dha_mg")] = float(same_name["epa_dha_mg"][eq])
             row[known_col("epa_dha_mg")] = True
+            row[source_col("epa_dha_mg")] = "estimado"
             row["estimados"] = "epa_dha_mg"
         descartada = False
         for fuente, lab in (("mercadona", (merca_labels or {}).get(mid) or {}), ("off", labels.get(mid) or {})):
@@ -126,6 +182,7 @@ def build_catalog(products: list[MercaProduct], bedca: pd.DataFrame, mapping: pd
             for k, v in lab.items():  # la de Mercadona trae también vitaminas y minerales de los enriquecidos
                 row[col(k)] = float(v)
                 row[known_col(k)] = True
+                row[source_col(k)] = fuente
             row["fuente_etiqueta"] = fuente
             if fuente == "mercadona":
                 rep.con_etiqueta_mercadona += 1
@@ -135,12 +192,18 @@ def build_catalog(products: list[MercaProduct], bedca: pd.DataFrame, mapping: pd
             break
         if descartada:
             rep.etiqueta_descartada.append(mid)
+        fdc = alimento.usda_fdc_id if alimento else None
+        if usda is not None and fdc is not None and fdc in usda.index:
+            usados = False
+            for n in USDA_NUTRIENTS:
+                v = usda.at[fdc, col(n.key)]
+                if not row[known_col(n.key)] and pd.notna(v):
+                    row[col(n.key)], row[known_col(n.key)], row[source_col(n.key)] = float(v), True, "usda"
+                    usados = True
+            rep.con_usda += usados
         rows.append(row)
     rep.incluidos = len(rows)
-    cols = ["id", "nombre", "categoria", "subcategoria", "url", "precio_100g", "vegetariano", "vegano",
-            "bedca_nombre", "fuente_etiqueta", "estimados",
-            *[c for n in NUTRIENTS for c in (col(n.key), known_col(n.key))]]
-    return fill_estimates(pd.DataFrame(rows, columns=cols)), rep
+    return fill_estimates(pd.DataFrame(rows, columns=list(COLUMNS))), rep
 
 
 def load_catalog(path: Path) -> pd.DataFrame:

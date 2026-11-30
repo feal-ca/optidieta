@@ -6,7 +6,7 @@ la columna `estimados` para poder mostrarlas como tales.
 
 import pandas as pd
 
-from optidieta.nutrients import col, known_col
+from optidieta.nutrients import col, known_col, source_col
 
 MIN_EJEMPLOS = 3  # productos con dato en la subcategoría para fiarse de su mediana
 MAX_GRASA_MEDIANA = 3.0  # g/100 g: solo se copia la grasa de subcategorías magras (fruta, verdura)
@@ -21,6 +21,8 @@ def _set(df: pd.DataFrame, mask: pd.Series, key: str, values, est: dict[int, lis
         return
     df.loc[mask, col(key)] = values if not isinstance(values, pd.Series) else values[mask]
     df.loc[mask, known_col(key)] = True
+    if source_col(key) in df:
+        df.loc[mask, source_col(key)] = "estimado"
     for i in df.index[mask]:
         est.setdefault(i, []).append(key)
 
@@ -48,6 +50,8 @@ def fill_estimates(cat: pd.DataFrame) -> pd.DataFrame:
         vegan = df["vegano"].astype(bool)
         df.loc[vegan, col("epa_dha_mg")] = 0.0
         df.loc[vegan, known_col("epa_dha_mg")] = True
+        if source_col("epa_dha_mg") in df:
+            df.loc[vegan, source_col("epa_dha_mg")] = "estimado"
 
     known_fat = df[known_col("grasa_g")]
     med = df[known_fat].groupby("subcategoria")[col("grasa_g")].agg(["median", "size"])

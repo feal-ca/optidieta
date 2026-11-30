@@ -45,6 +45,12 @@ def load_included(path: Path) -> set[int]:
         return {int(i) for i in tomllib.load(f).get("include", [])}
 
 
+def load_un_ingrediente(path: Path) -> set[int]:
+    """Subcategorías de productos de un solo ingrediente (sin lista de ingredientes que declarar)."""
+    with open(path, "rb") as f:
+        return {int(i) for i in tomllib.load(f).get("un_ingrediente", [])}
+
+
 def _i(v) -> int | None:
     try:
         return int(v)

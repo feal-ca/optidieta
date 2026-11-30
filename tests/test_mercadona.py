@@ -179,3 +179,10 @@ def test_product_in_two_subcategories_listed_once(tmp_path):
     prods = fetch_all(tmp_path, include={120, 999}, session=Dup(), delay=0)
     assert len(prods) == N_PRODUCTS
     assert len({p.id for p in prods}) == N_PRODUCTS
+
+
+def test_load_un_ingrediente(tmp_path):
+    from optidieta.sources.mercadona import load_un_ingrediente
+    f = tmp_path / "s.toml"
+    f.write_text("include = [1]\nun_ingrediente = [27, 31]\n")
+    assert load_un_ingrediente(f) == {27, 31}

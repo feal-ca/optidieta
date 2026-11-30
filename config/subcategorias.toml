@@ -37,3 +37,6 @@ include = [
   104, # Yogures naturales y sabores
   103, # Yogures desnatados
 ]
+
+# Productos de un solo ingrediente: si no declaran alérgenos, se toman los de su alimento genérico.
+un_ingrediente = [27, 28, 29, 31, 32, 37, 38, 40, 42, 77, 133]
