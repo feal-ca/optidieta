@@ -1,0 +1,751 @@
+alimento;medida;gramos
+Arroz;ración;90.0
+Arroz;puñado;25.0
+Arroz;guarnición;30.0
+Arroz;sopa;25.0
+Maíz dulce en conserva;ración (ensalada);30.0
+Harina (trigo y maíz);ración (rebozar);10.0
+Harina (trigo y maíz);cc rasa;2.0
+Harina (trigo y maíz);cp rasa;3.0
+Harina (trigo y maíz);cs rasa;10.0
+Harina (trigo y maíz);cc colmada;4.0
+Harina (trigo y maíz);cp colmada;6.0
+Harina (trigo y maíz);cs colmada;15.0
+Barrita de cereales;unidad;21.5
+Cereales de desayuno;ración;30.0
+Cereales de desayuno;puñado;15.0
+Cereales tipo “All bran ®”;ración;40.0
+Cereales tipo “All bran ®”;puñado;20.0
+Muesli;ración;45.0
+Muesli;puñado;23.0
+Tortita de arroz y de avena;unidad;8.0
+Colines;unidad;5.0
+Pan blanco de barra;ración;40.0
+Pan blanco de barra;ración (pequeña);30.0
+Pan blanco de barra;ración (tostada);55.0
+Pan blanco de barra;unidad (panecillo/pulga);40.0
+Pan blanco de barra;unidad (mollete);100.0
+Pan blanco de barra;rebanada pequeña;25.0
+Pan blanco de barra;rebanada grande;55.0
+Pan blanco de barra;bocadillo pequeño;60.0
+Pan blanco de barra;bocadillo mediano;100.0
+Pan blanco de barra;bocadillo grande;140.0
+Pan de molde;unidad;25.0
+Pan de molde;rebanada grande;30.0
+Pan de molde;rebanada sin corteza;24.0
+Pan de pita;unidad;70.0
+Tortilla para taco o fajita;unidad;36.0
+Pan para hamburguesa;unidad;75.0
+Pan para perrito;unidad (pequeño);55.0
+Pan para perrito;unidad;55.0
+Pan rallado;ración (empanar);10.0
+Pan rallado;cc rasa;1.0
+Pan rallado;cp rasa;2.0
+Pan rallado;cs rasa;6.0
+Pan rallado;cc colmada;2.0
+Pan rallado;cp colmada;5.0
+Pan rallado;cs colmada;12.0
+Pan tostado;unidad;8.0
+Pasta;ración (pequeña);60.0
+Pasta;ración (mediana);80.0
+Pasta;ración (grande);100.0
+Pasta;ración (pasta fresca);100.0
+Pasta;unidad (lámina para lasaña o canelones);6.0
+Pasta;puñado;25.0
+Pasta;sopa;25.0
+Pasta;lasaña, canelones;30.0
+Pasta rellena;ración (seca);80.0
+Pasta rellena;cocida;250.0
+Garbanzo, lenteja, judía y soja;ración;80.0
+Garbanzo, lenteja y judía en conserva;ración;200.0
+Brotes de soja;ración (ensalada);30.0
+Tofu;ración;125.0
+Acelga;ración;300.0
+Ajo;unidad (diente);4.0
+Ajo;unidad (cabeza);50.0
+Ajetes;unidad;13.0
+Ajetes;manojo o bandeja;100.0
+Alcachofa;ración;350.0
+Alcachofa;unidad (pequeña);70.0
+Alcachofa;unidad (mediana);100.0
+Alcachofa;unidad (grande);130.0
+Apio;rama;45.0
+Berenjena;unidad (pequeña);200.0
+Berenjena;unidad (mediana);300.0
+Berenjena;unidad (grande);400.0
+Brécol;ración;300.0
+Calabacín;unidad;350.0
+Calabacín;unidad (grande);450.0
+Calabacín;rodaja;30.0
+Calabaza;ración;350.0
+Cardo;ración;280.0
+Cebolla y cebolleta;ración (ensalada);20.0
+Cebolla y cebolleta;unidad (pequeña);100.0
+Cebolla y cebolleta;unidad (mediana);150.0
+Cebolla y cebolleta;unidad (grande);270.0
+Cebolla y cebolleta;aro;6.0
+Cebolla y cebolleta;rodaja;9.0
+Col de Bruselas;ración;250.0
+Col de Bruselas;unidad;25.0
+Coliflor;ración;300.0
+Coliflor;unidad;2000.0
+Espárrago triguero;ración;200.0
+Espárrago triguero;unidad;15.0
+Espinaca;ración;240.0
+Grelo;ración;200.0
+Guisante verde;ración;300.0
+Haba fresca;ración;300.0
+Judía verde;ración;225.0
+Lechuga, escarola y endibia;ración;50.0
+Lechuga, escarola y endibia;hoja;17.0
+Lechuga, escarola y endibia;ración de bolsa;35.0
+Pepino;ración (ensalada);50.0
+Pepino;unidad (mediano);125.0
+Pepino;rodaja;10.0
+Pimiento rojo;ración (ensalada);40.0
+Pimiento rojo;unidad (grande);300.0
+Pimiento verde para freír;ración (ensalada);40.0
+Pimiento verde para freír;unidad;75.0
+Pimiento verde para freír;unidad (grande);250.0
+Pimiento verde para freír;padrón pequeño;10.0
+Pimiento verde para freír;padrón grande;25.0
+Puerro;ración (puré);75.0
+Puerro;unidad;200.0
+Repollo, berza y lombarda;ración;250.0
+Repollo, berza y lombarda;ración (ensalada);75.0
+Repollo, berza y lombarda;unidad;1600.0
+Tomate;ración (ensalada);100.0
+Tomate;unidad (pequeño);90.0
+Tomate;unidad (mediano);150.0
+Tomate;unidad (grande);250.0
+Tomate;rodaja;25.0
+Tomate;Cherry;17.0
+Alcachofa en conserva y congelada;ración;150.0
+Alcachofa en conserva y congelada;unidad;30.0
+Acelga en conserva;ración;200.0
+Espárrago en conserva;unidad;30.0
+Guisante en conserva y congelado;ración;150.0
+Guisante en conserva y congelado;ración (ensalada o guiso);50.0
+Judía verde en conserva y congelada;ración;200.0
+Judía verde en conserva y congelada;ración (guarnición);100.0
+Palmito en conserva;unidad;35.0
+Pimiento morrón en conserva;unidad (grande);67.0
+Pimiento morrón en conserva;piquillo;15.0
+Tomate frito;ración (arroz, pasta);80.0
+Tomate frito;cp;7.0
+Tomate frito;cs;14.0
+Boniato y batata;unidad;250.0
+Nabo;unidad (pequeño);120.0
+Nabo;unidad (mediano);180.0
+Nabo;unidad (grande);240.0
+Patata;ración (guarnición);150.0
+Patata;unidad (pequeña);150.0
+Patata;ración (tortilla de patatas);250.0
+Patata;unidad (mediana);250.0
+Patata;unidad (grande);400.0
+Rábano;unidad;40.0
+Zanahoria;ración (ensalada);30.0
+Zanahoria;unidad (pequeña);50.0
+Zanahoria;rodaja;5.0
+Zanahoria;unidad (mediana);100.0
+Zanahoria;unidad (grande);150.0
+Remolacha cocida;ración (ensalada);30.0
+Remolacha cocida;unidad;250.0
+Remolacha cocida;rodaja;8.0
+Zanahoria en conserva;ración (ensalada);30.0
+Champiñón;ración;250.0
+Champiñón;unidad;30.0
+Champiñón;rodaja;6.0
+Seta;ración;250.0
+Seta;unidad;50.0
+Seta;rodaja;6.0
+Champiñón en conserva;ración;100.0
+Champiñón en conserva;lata pequeña (pe);85.0
+Champiñón en conserva;lata grande (pe);180.0
+Alga cruda;cc;5.0
+Alga desecada;ración;8.0
+Aguacate;ración (ensalada);40.0
+Aguacate;unidad (pequeño);125.0
+Aguacate;unidad (mediano);250.0
+Aguacate;unidad (grande);360.0
+Albaricoque;ración;200.0
+Albaricoque;unidad;50.0
+Caqui;ración;200.0
+Caqui;unidad;200.0
+Caqui;unidad (grande);250.0
+Cerezas, picotas y guindas;ración;120.0
+Cerezas, picotas y guindas;unidad;5.0
+Chirimoya;ración;200.0
+Chirimoya;unidad;400.0
+Ciruela;ración;200.0
+Ciruela;unidad;65.0
+Ciruela;unidad (grande);115.0
+Frambuesa;ración;125.0
+Frambuesa;unidad;10.0
+Fresa y fresón;ración;200.0
+Fresa y fresón;unidad (pequeña);15.0
+Fresa y fresón;unidad (mediana);25.0
+Fresa y fresón;unidad (grande);40.0
+Granada;ración;150.0
+Granada;unidad;600.0
+Guayaba;ración;180.0
+Guayaba;unidad;60.0
+Higo;ración;200.0
+Higo;unidad;65.0
+Kiwi;unidad (pequeño);75.0
+Kiwi;unidad (mediano);100.0
+Kiwi;unidad (grande);135.0
+Limón;unidad;150.0
+Limón;rodaja;15.0
+Mandarina;ración;180.0
+Mandarina;unidad;90.0
+Mango;unidad (pequeño);380.0
+Mango;unidad (mediano);540.0
+Mango;unidad (grande);720.0
+Manzana;unidad (pequeña);150.0
+Manzana;unidad (mediana);200.0
+Manzana;unidad (grande);250.0
+Melocotón;unidad (pequeño);150.0
+Melocotón;unidad (mediano);200.0
+Melocotón;unidad (grande);250.0
+Melón;ración;200.0
+Melón;unidad;1500.0
+Melón;rodaja mediana;200.0
+Melón;rodaja grande;300.0
+Membrillo;ración;200.0
+Membrillo;unidad;400.0
+Mora;unidad;6.0
+Naranja;unidad (pequeña);150.0
+Naranja;unidad (mediana);225.0
+Naranja;unidad (grande);325.0
+Naranja;gajo;20.0
+Nectarina;unidad (pequeña);130.0
+Nectarina;unidad (mediano);200.0
+Nectarina;unidad (grande);290.0
+Níspero;ración;240.0
+Níspero;unidad;60.0
+Níspero;unidad (pequeño);40.0
+Papaya;unidad (pequeña);350.0
+Papaya;unidad (grande);820.0
+Paraguaya;ración;200.0
+Paraguaya;unidad;100.0
+Pera;ración;165.0
+Pera;unidad (pequeña);135.0
+Pera;unidad (mediana);165.0
+Pera;unidad (grande);200.0
+Piña;ración;225.0
+Piña;unidad;2500.0
+Piña;rodaja;225.0
+Plátano;unidad (pequeño);125.0
+Plátano;unidad (mediano);160.0
+Plátano;unidad (grande);225.0
+Pomelo;unidad;320.0
+Sandía;ración;350.0
+Sandía;rodaja;350.0
+Uva blanca y verde;ración;200.0
+Uva blanca y verde;unidad;8.0
+Uva blanca y verde;racimo mediano;200.0
+Orejones;unidad (albaricoque);7.0
+Orejones;unidad (melocotón);40.0
+Ciruela seca;unidad (sin hueso);10.0
+Ciruela seca;unidad (con hueso);15.0
+Dátil;unidad (sin hueso);7.0
+Dátil;unidad (con hueso);9.0
+Higo;unidad;15.0
+Pasa;ración;30.0
+Pasa;unidad;1.5
+Pasa;puñado;30.0
+Almendra con cáscara;ración;60.0
+Almendra con cáscara;unidad;3.75
+Almendra sin cáscara;ración;25.0
+Almendra sin cáscara;unidad;1.5
+Almendra sin cáscara;puñado;25.0
+Anacardo sin cáscara;ración;30.0
+Anacardo sin cáscara;unidad;1.5
+Anacardo sin cáscara;puñado;30.0
+Avellana sin cáscara;ración;25.0
+Avellana sin cáscara;unidad;1.0
+Avellana sin cáscara;puñado;25.0
+Cacahuete sin cáscara;ración;30.0
+Cacahuete sin cáscara;unidad;1.0
+Cacahuete sin cáscara;puñado;30.0
+Castaña;unidad;15.0
+Castaña;docena;180.0
+Nuez con cáscara;ración;65.0
+Nuez con cáscara;unidad;12.0
+Nuez sin cáscara;ración;30.0
+Nuez sin cáscara;unidad;5.0
+Nuez sin cáscara;mitad sin cascara, comercial;2.5
+Pipa de girasol y de calabaza con cáscara;ración;50.0
+Pipa de girasol y de calabaza con cáscara;puñado;25.0
+Pistacho con cáscara;ración;45.0
+Pistacho con cáscara;unidad;1.0
+Pistacho con cáscara;puñado;25.0
+Crema de cacahuete y de almendra;ración (tostada);30.0
+Dulce membrillo;porción;25.0
+Macedonia de frutas en conserva;ración;125.0
+Melocotón en almíbar;ración;120.0
+Melocotón en almíbar;unidad (mitad);40.0
+Mermelada;ración (tostada);15.0
+Mermelada;unidad (cafetería);20.0
+Mermelada;cp;15.0
+Mermelada;cs;25.0
+Piña en almíbar;ración;150.0
+Piña en almíbar;rodaja mediana;50.0
+Leche;ración (café con leche);150.0
+Leche;ración (café cortado);25.0
+Leche;vaso;200.0
+Leche;tazón;325.0
+Leche;vaso de caña;130.0
+Leche;taza pequeña;100.0
+Leche;taza mediana;160.0
+Leche condensada;ración (vaso de leche);50.0
+Leche condensada;cp;6.0
+Leche condensada;cs;20.0
+Leche en polvo;cp rasa;3.0
+Leche en polvo;cs rasa;8.0
+Leche en polvo;cp colmada;6.0
+Leche en polvo;cs colmada;10.0
+Yogur;unidad (plástico);125.0
+Yogur;unidad (cristal);140.0
+Yogur líquido tipo con esteroles;unidad;96.0
+Yogur líquido enriquecido en calcio;unidad;125.0
+Leche fermentada con lactobacillus;unidad;94.0
+Queso brie y camembert;ración (tostada);30.0
+Queso en lonchas;unidad;20.0
+Queso en porciones;unidad;15.0
+Queso fresco;unidad (tarrina individual);75.0
+Queso semicurado y curado;unidad (triángulo);10.0
+Queso semicurado y curado;loncha;40.0
+Queso para untar;ración (tostada);20.0
+Queso rallado;ración (pequeña);20.0
+Queso rallado;ración (grande);30.0
+Queso rallado;cs;10.0
+Queso tipo “Petit”;unidad;55.0
+Requesón;unidad;62.0
+Cuajada;unidad;135.0
+Flan de vainilla y huevo;unidad;100.0
+Helado;unidad (tarrina, bola);90.0
+Helado;galleta para helado;30.0
+Helado;unidad (tipo bombón);120.0
+Helado;bombón mini;50.0
+Helado;unidad (cucurucho);120.0
+Helado;cucurucho mini;35.0
+Helado;unidad (sandwich);100.0
+Natillas;unidad;130.0
+Batido;unidad (botella);200.0
+Batido;vaso, tetrabrick;200.0
+Nata montada;ración;20.0
+Ternera magra;unidad (filete);175.0
+Ternera semigrasa;unidad (filete);175.0
+Ternera semigrasa;guisar;150.0
+Entrecot;unidad;400.0
+Chuletón de ternera;unidad;500.0
+Costilla de ternera;ración;200.0
+Morcillo;ración (cocido);30.0
+Solomillo de ternera;ración;200.0
+Carne picada ternera y cerdo;ración (hamburguesa);100.0
+Carne picada ternera y cerdo;ración (pasta);75.0
+Carne picada ternera y cerdo;ración (albóndiga);30.0
+Cerdo magro (cinta de lomo);ración;150.0
+Cerdo magro (cinta de lomo);filete fino;50.0
+Cerdo magro (cinta de lomo);filete normal;75.0
+Cerdo semigraso;filete;150.0
+Cerdo semigraso;guisar;150.0
+Chuleta de cerdo;unidad;150.0
+Chuleta de cerdo;unidad (tipo “Sajonia”);100.0
+Costilla de cerdo;ración;250.0
+Costilla de cerdo;unidad;90.0
+Solomillo de cerdo;ración;200.0
+Bacon;ración;100.0
+Bacon;unidad;25.0
+Bacon;unidad (loncha delgada);12.0
+Tocino;loncha;30.0
+Chuleta de cordero;ración;150.0
+Chuleta de cordero;unidad;50.0
+Pierna y paletilla de cordero;ración;300.0
+Codorniz;ración;225.0
+Codorniz;unidad;150.0
+Ala de pollo;unidad;100.0
+Filete de pollo;ración;150.0
+Filete de pollo;unidad;100.0
+Pechuga de pollo;unidad (sin ala);300.0
+Muslo de pollo;unidad (cuarto de muslo);400.0
+Muslo de pollo;muslito;150.0
+Muslo de pollo;contramuslo;250.0
+Hamburguesa de pollo;unidad;100.0
+Pollo entero;ración;250.0
+Pollo entero;unidad;1600.0
+Pechuga de pavo;ración;150.0
+Pechuga de pavo;unidad (filete);100.0
+Callos;ración;175.0
+Hígado;ración;150.0
+Hígado;unidad (filete);175.0
+Otras vísceras;ración;150.0
+Butifarra;ración (bocadillo);60.0
+Butifarra;loncha;10.0
+Cabeza de jabalí y chicharrones;ración (bocadillo);60.0
+Cabeza de jabalí y chicharrones;loncha;20.0
+Chistorra;ración (taco aperitivo);5.0
+Chistorra;ración (taco aperitivo mediano);10.0
+Chistorra;ración (bocadillo);60.0
+Chopped y mortadela;ración (bocadillo);60.0
+Chopped y mortadela;loncha;15.0
+Chorizo y salchichón;ración (bocadillo);60.0
+Chorizo y salchichón;loncha delgada;6.0
+Chorizo y salchichón;ración (legumbre);50.0
+Fuet;ración (taco aperitivo);5.0
+Fuet;ración (bocadillo);60.0
+Paté y sobrasada;ración (tostada);15.0
+Paté y sobrasada;ración (bocadillo);60.0
+Jamón cocido y de pavo;ración (bocadillo);60.0
+Jamón cocido y de pavo;loncha delgada;20.0
+Jamón serrano;ración (bocadillo);60.0
+Jamón serrano;loncha;30.0
+Lomo embuchado;ración (bocadillo);60.0
+Lomo embuchado;loncha;7.0
+Morcilla;ración (legumbre);50.0
+Morcilla;rodaja;15.0
+Salami;ración (bocadillo);60.0
+Salami;rodaja;10.0
+Salchicha fresca;unidad (mediana);40.0
+Salchicha fresca;unidad (grande);100.0
+Salchicha Frankfurt;unidad (mini);15.0
+Salchicha Frankfurt;unidad (pequeña);45.0
+Salchicha Frankfurt;unidad (mediana);70.0
+Salchicha Frankfurt;unidad (tipo “Viena/Bratwurst”);120.0
+Caballo;unidad (filete);175.0
+Conejo y liebre;ración;250.0
+Conejo y liebre;unidad;1250.0
+Bacalao fresco;ración;200.0
+Bacalao fresco;trozo;100.0
+Besugo;ración;300.0
+Dorada y lubina;ración;300.0
+Dorada y lubina;unidad (de ración);350.0
+Gallo;ración;300.0
+Gallo;filete;150.0
+Lenguado;ración;250.0
+Lenguado;unidad;200.0
+Merluza y pescadilla;ración;250.0
+Merluza y pescadilla;unidad (pescadilla de enroscar);150.0
+Merluza y pescadilla;rodaja;100.0
+Merluza y pescadilla;filete pequeño;100.0
+Merluza y pescadilla;filete grande;200.0
+Mero;ración;300.0
+Mero;filete/lomo;200.0
+Rape;ración;200.0
+Rape;ración (paella);50.0
+Rape;rodaja;100.0
+Rodaballo;ración;350.0
+Rodaballo;unidad (de ración);400.0
+Anchoa y boquerón;ración;180.0
+Anchoa y boquerón;unidad;30.0
+Angula;ración;125.0
+Arenque;unidad (pequeño);100.0
+Arenque;unidad (grande);200.0
+Atún y bonito;ración;300.0
+Caballa;ración;250.0
+Caballa;unidad;400.0
+Congrio y cazón;ración;250.0
+Palometa;ración;300.0
+Pez espada (emperador) y marrajo;ración;200.0
+Salmón;filete;200.0
+Salmón;rodaja mediana;150.0
+Salmonete;ración;240.0
+Salmonete;unidad;150.0
+Sardina;ración;300.0
+Sardina;unidad (pequeña);50.0
+Sardina;unidad (grande);100.0
+Trucha;ración;300.0
+Trucha;unidad;300.0
+Anchoa en aceite;unidad;3.0
+Anchoa en aceite;lata (pe);30.0
+Atún y bonito en conserva;lata pequeña (pe);56.0
+Atún y bonito en conserva;lata grande (pe);82.0
+Boquerón en vinagre;unidad;3.0
+Boquerón en vinagre;bandeja pequeña (pe);60.0
+Caballa y melva en conserva;lata pequeña (pe);65.0
+Caballa y melva en conserva;lata grande (pe);80.0
+Sardina y sardinilla en conserva;unidad (sardina);25.0
+Sardina y sardinilla en conserva;unidad (sardinilla);12.0
+Sardina y sardinilla en conserva;lata sardina, peso neto;120.0
+Sardina y sardinilla en conserva;lata sardinilla, peso neto;65.0
+Almeja;ración;400.0
+Almeja;unidad (pequeña);15.0
+Almeja;unidad (mediana);30.0
+Almeja;unidad (grande);50.0
+Almeja;aperitivo;200.0
+Calamar y pota;ración;200.0
+Calamar y pota;ración (bocadillo);80.0
+Calamar y pota;anilla;15.0
+Camarón;unidad;5.0
+Cangrejo;ración;400.0
+Cangrejo;unidad;25.0
+Cangrejo;aperitivo;200.0
+Carabinero;ración;400.0
+Carabinero;unidad;60.0
+Carabinero;aperitivo;200.0
+Centollo;ración;400.0
+Centollo;unidad (pequeño);750.0
+Centollo;unidad (mediano);1200.0
+Cigala;ración;400.0
+Cigala;unidad (grande);100.0
+Cigala;arrocera;50.0
+Cigala;aperitivo;200.0
+Chirla y berberecho;ración;400.0
+Chirla y berberecho;unidad;10.0
+Chirla y berberecho;aperitivo;200.0
+Gamba;ración;400.0
+Gamba;unidad;15.0
+Gamba;arrocera;7.0
+Gamba;aperitivo;200.0
+Langosta y bogavante;ración;400.0
+Langosta y bogavante;unidad;1000.0
+Langostino;ración;400.0
+Langostino;unidad (pequeño);20.0
+Langostino;unidad (mediano);50.0
+Langostino;unidad (grande);100.0
+Langostino;aperitivo;200.0
+Mejillón;ración;400.0
+Mejillón;unidad;25.0
+Mejillón;aperitivo;200.0
+Navaja;unidad;30.0
+Nécora;unidad;100.0
+Ostra;unidad;60.0
+Patas de cangrejo;unidad;250.0
+Percebe;ración;300.0
+Percebe;unidad (pequeño);5.0
+Percebe;unidad (mediano);10.0
+Percebe;unidad (grande);15.0
+Pulpo;ración;250.0
+Sepia;ración;200.0
+Vieira;unidad;250.0
+Bacalao salado;ración;200.0
+Almeja y berberecho en conserva;unidad;2.0
+Almeja y berberecho en conserva;lata (pe);60.0
+Calamar, chipirón y sepia en conserva;lata pequeña (pe);43.0
+Calamar, chipirón y sepia en conserva;lata mediana (pe);72.0
+Mejillón en conserva;unidad (pequeño);7.0
+Mejillón en conserva;lata pequeña (pe);45.0
+Caracol;ración;400.0
+Caracol;unidad (pequeño);10.0
+Caracol;unidad (grande);25.0
+Caracol;aperitivo;200.0
+Gula;ración;100.0
+Palito de cangrejo o de mar;unidad;20.0
+Navaja en conserva;unidad;9.0
+Navaja en conserva;lata (pe);65.0
+Pulpo en conserva;lata (pe);75.0
+Huevo entero;rebozar o empanar;12.0
+Clara;unidad;40.0
+Yema;unidad;20.0
+Huevo de codorniz;unidad;10.0
+Azúcar;unidad (terrón);5.0
+Azúcar;unidad (sobre);8.0
+Azúcar;cc;3.0
+Azúcar;cp;5.0
+Azúcar;cs;14.0
+Barrita de chocolate;Kit-Kat ®;45.0
+Barrita de chocolate;Crunch ®;40.0
+Barrita de chocolate;Mars ®;50.0
+Barrita de chocolate;Huesitos ®;20.0
+Barrita de chocolate;Snickers ®;45.0
+Barrita de chocolate;bolsa de Maltesers (®;37.0
+Barrita de chocolate;Bolsa de Conguitos ®;50.0
+Bombón;unidad (pequeño);5.0
+Bombón;unidad (mediano);10.0
+Bombón;unidad (relleno);13.0
+Chocolate;cuadradito;10.0
+Cacao en polvo;unidad (sobre);20.0
+Cacao en polvo;cc;2.0
+Cacao en polvo;cp;5.0
+Cacao en polvo;cs;15.0
+Crema de cacao y avellanas;ración (tostada);30.0
+Crema de cacao y avellanas;ración (bocadillo);60.0
+Turrón, polvorón y mazapán;unidad (mazapán);20.0
+Turrón, polvorón y mazapán;unidad (polvorón);30.0
+Turrón, polvorón y mazapán;porción turrón;35.0
+Bizcocho;unidad;15.0
+Bizcocho;porción;60.0
+Bollo (genérico);unidad;80.0
+Bollo (genérico);unidad (pequeño);45.0
+Bollo relleno;unidad;75.0
+Bollo tipo “Donette ®”;unidad;24.0
+Bollo tipo “Donut ®”;unidad;52.0
+Bollo tipo “Donut ®”;unidad (mini);22.0
+Bollo tipo “Donut ®”;unidad (chocolate);57.0
+Bollo tipo “Bollycao ®”;unidad;75.0
+Bollo tipo “Tigretón ®”;unidad;40.0
+Bollo tipo “Phoskito ®”;unidad;45.0
+Bollo tipo “Pantera Rosa ®”;unidad;55.0
+Bollo de leche;unidad;35.0
+Brioche y media noche;unidad;30.0
+Churro y porra;ración (churro);40.0
+Churro y porra;ración (porra);60.0
+Churro y porra;unidad (churro);10.0
+Churro y porra;unidad (porra);30.0
+Coca;ración;90.0
+Croissant;unidad;90.0
+Croissant;unidad (mini);25.0
+Caña de chocolate;unidad;105.0
+Ensaimada;unidad;90.0
+Ensaimada;rellena;120.0
+Ensaimada;unidad (mini);25.0
+Magdalena y valenciana;ración;30.0
+Magdalena y valenciana;unidad (con pepitas de chocolate);60.0
+Magdalena y valenciana;tipo “queque”;80.0
+Magdalena y valenciana;tipo “muffin”;100.0
+Magdalena y valenciana;unidad (mini);15.0
+Palmera sin chocolate;unidad;120.0
+Palmera sin chocolate;unidad (pequeña);15.0
+Palmera de chocolate;unidad;130.0
+Palmera de chocolate;unidad (pequeña);25.0
+Napolitana;unidad;95.0
+Napolitana;unidad (mini);30.0
+Saladitos variados;unidad;15.0
+Sobao;unidad;40.0
+Sobao;unidad (pequeño);20.0
+Suizo;unidad;60.0
+Galleta tipo María e integral;ración;42.0
+Galleta tipo María e integral;unidad;7.0
+Galleta tipo “Chiquilín ®”;unidad;7.0
+Galleta tipo “Cookie ®”;unidad;15.0
+Galleta tipo “Tostarrica ®”;unidad;6.0
+Galleta tipo “Digestive ®”;unidad;15.0
+Galleta con cobertura de chocolate;unidad;12.0
+Galleta doble rellena;unidad (pequeña);15.0
+Galleta doble rellena;unidad (grande);27.0
+Galleta rellena tipo “Oreo ®”;unidad;11.0
+Galleta salada;ración;25.0
+Galleta salada;unidad (redonda);1.0
+Galleta salada;tipo “Cracker ®”;6.0
+Pasta de té;unidad;10.0
+Tarta;ración;150.0
+Pastel;unidad;90.0
+Pastel;unidad (pastelito);20.0
+Caramelo;unidad (pequeño);5.0
+Caramelo;gominola;5.0
+Caramelo;unidad (grande);10.0
+Caramelo;tipo “nube”;6.0
+Chicle;unidad (pequeño);1.5
+Chicle;unidad (grande);3.5
+Polo (base de agua);unidad;100.0
+Aceite;ración (tostada);10.0
+Aceite;ración (ensalada);15.0
+Aceite;unidad (sobre/tarrina);10.0
+Aceite;cp;3.0
+Aceite;cs;10.0
+Aceite;croqueta/albóndiga/empanadilla;3.0
+Aceite;sofrito;10.0
+Aceite;huevo frito;5.0
+Aceite;tortilla francesa;8.0
+Aceite;100 g patatas;12.0
+Aceite;ración tortilla patatas;15.0
+Aceite;rebozar/empanar;15.0
+Mantequilla y margarina;ración (tostada);15.0
+Mantequilla y margarina;unidad (cafetería);15.0
+Mantequilla y margarina;galleta;5.0
+Agua;unidad (botella plástico pequeña);330.0
+Agua;unidad (botella plástico);500.0
+Agua;vaso;200.0
+Refrescos, gaseosa, tónica;unidad (lata);330.0
+Refrescos, gaseosa, tónica;unidad (botella cristal pequeña);200.0
+Refrescos, gaseosa, tónica;unidad (botella grande cristal);350.0
+Refrescos, gaseosa, tónica;unidad (botella plástico);500.0
+Refrescos, gaseosa, tónica;vaso;200.0
+Refrescos, gaseosa, tónica;para combinado;150.0
+Café con leche;ración (café líquido equivale a 2 g café polvo);50.0
+Café con leche;ración (leche);150.0
+Café cortado;ración (café líquido equivale a 2 g café polvo);50.0
+Café cortado;ración (leche);25.0
+Café solo;ración (café líquido equivale a 2 g café polvo);50.0
+Café en polvo soluble;unidad (sobre);2.0
+Café en polvo soluble;cc colmada;2.0
+Café cappuccino soluble;unidad (sobre);14.0
+Zumo;unidad (tetrabrick);200.0
+Zumo;unidad (tetrabrick grande);330.0
+Zumo;vaso;200.0
+Anís, aguardiente y licores;ración (copa);50.0
+Anís, aguardiente y licores;ración (chupito);30.0
+Cerveza;unidad (botellín);200.0
+Cerveza;unidad (tercio);333.0
+Cerveza;unidad (lata);330.0
+Cerveza;unidad (litrona);1000.0
+Cerveza;caña pequeña;150.0
+Cerveza;caña;200.0
+Cerveza;jarra;500.0
+Cava, champange y vino espumoso de calidad;ración (copa);100.0
+Combinado;ración (alcohol);50.0
+Combinado;refresco;150.0
+Combinado;3 cubitos de hielo;60.0
+Coñac, whisky, ginebra, vodka y ron;ración (copa);50.0
+Coñac, whisky, ginebra, vodka y ron;chupito;30.0
+Coñac, whisky, ginebra, vodka y ron;carajillo;20.0
+Sidra;ración (copa);100.0
+Sidra;“culín”;125.0
+Vermut;ración (copa);75.0
+Vino dulce y fino;ración (copa);75.0
+Vino tinto, blanco y rosado;ración (copa);125.0
+Vino tinto, blanco y rosado;con gaseosa;100.0
+Albóndigas en conserva;ración;200.0
+Albóndigas en conserva;unidad;40.0
+Arroz tres delicias;ración;140.0
+Base para pizza;unidad;150.0
+Bocata pizza (tipo “Panini”);unidad;155.0
+Caldo en cúbitos;unidad;11.0
+Canelones congelados y lasaña congelada;unidad (canelones);400.0
+Canelones congelados y lasaña congelada;unidad (lasaña);250.0
+Carne empanada refrigerada y congelada;unidad (nugget);23.0
+Carne empanada refrigerada y congelada;unidad (san Jacobo);120.0
+Cocido fabada y lentejas en conserva;ración;200.0
+Croqueta congelada;unidad;20.0
+Empanada;ración;200.0
+Empanadilla congelada;unidad;30.0
+Hamburguesa congelada;unidad;90.0
+Patatas prefritas congeladas;ración;100.0
+Pescado empanado;unidad (varita);50.0
+Pescado empanado;unidad (filete);140.0
+Pescado empanado;unidad (calamar);18.0
+Pizza refrigerada y congelada;unidad (pequeña);260.0
+Pizza refrigerada y congelada;unidad (grande);380.0
+Pizza refrigerada y congelada;porción;150.0
+Puré de patatas para reconstituir;ración (ración);30.0
+Puré de patatas para reconstituir;cs;6.0
+Sopas y cremas comerciales;unidad (sobre);25.0
+Aceituna con hueso;ración (aperitivo);40.0
+Aceituna con hueso;ración (aperitivo);70.0
+Aceituna con hueso;unidad (tipo manzanilla);4.0
+Aceituna con hueso;unidad (unidad tipo campo real);7.0
+Aceituna sin hueso;ración;30.0
+Aceituna sin hueso;unidad;3.0
+Aceituna sin hueso;latita (pe);40.0
+Aceituna rellena;ración;40.0
+Aceituna rellena;unidad (unidad);4.0
+Fritos de maíz;bolsa individual;40.0
+Ganchitos;bolsa individual;30.0
+Maíz frito (kikos);ración;30.0
+Palomitas de maíz;ración;30.0
+Palomitas de maíz;ración (pequeña de cine);40.0
+Palomitas de maíz;ración (mediana de cine);75.0
+Palomitas de maíz;puñado;10.0
+Patatas fritas;ración (grande de cine);100.0
+Patatas fritas;bolsa pequeña;30.0
+Patatas fritas;bolsa grande;160.0
+Pepinillo en vinagre;unidad (pequeño);5.0
+Pepinillo en vinagre;unidad (mediano);10.0
+Triángulos de maíz;bolsa pequeña;30.0
+Triángulos de maíz;bolsa grande;160.0
+Otros snacks;bolsa pequeña;30.0
+Otros snacks;bolsa grande;160.0
+Sal;pizca;0.5
+Kétchup y mostaza;ración (para patatas);30.0
+Kétchup y mostaza;unidad (sobre);15.0
+Mayonesa comercial, salsa rosa y alioli;ración;15.0
+Mayonesa comercial, salsa rosa y alioli;unidad (sobre);15.0
+Mayonesa comercial, salsa rosa y alioli;cc;5.0
+Mayonesa comercial, salsa rosa y alioli;cp;10.0
+Leche de fórmula;unidad (cacito);4.5
+Papilla bebé;unidad (cacito);5.0
+Potito;unidad (pequeño);130.0
+Potito;unidad (mediano);200.0
+Potito;unidad (grande);250.0

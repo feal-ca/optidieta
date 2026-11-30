@@ -1,0 +1,15 @@
+# Grupos de equivalentes: alimentos que una receta puede usar indistintamente en un ingrediente `sustituible`.
+# Los miembros deben estar en data/alimentos.csv revisado y compartir grupo AESAN (integral y refinado cuentan
+# como el mismo). El modelo de lenguaje solo elige entre estos grupos; ampliarlos es una decisión revisada aquí.
+[grupos]
+pescado_blanco = [2347, 2302, 2344]          # merluza, bacalao, lubina
+pescado_azul = [2626, 2636, 2134]            # salmón, trucha, atún (frescos; las conservas no sustituyen)
+legumbre_cocida = [1292, 898, 1126]          # garbanzo, alubia y lenteja en conserva
+legumbre_seca = [1020, 1906, 1881, 189]      # garbanzo, judía blanca, judía pinta, lenteja secos
+hoja_verde = [1282, 2212]                    # espinaca, acelga
+carne_blanca = [260, 2288]                   # pechuga de pollo, pechuga de pavo
+pasta = [1117, 1074]                         # pasta, pasta integral
+arroz = [1630, 56]                           # arroz, arroz integral
+queso_curado = [1901, 2515, 2500]            # curado, semicurado, cabra curado
+fruto_seco = [896, 1633, 2201]               # almendra, avellana, nuez
+leche = [2493, 916, 915]                     # entera, semidesnatada, desnatada
