@@ -28,7 +28,8 @@ def test_tabla_real():
     tabla = load_conservacion(ROOT / "config" / "conservacion.toml")
     with open(ROOT / "config" / "subcategorias.toml", "rb") as f:
         incluidas = set(tomllib.load(f)["include"])
-    nuevas = {115, 129, 62, 90, 36, 135, 56, 109}  # las que añade la tarea de productos para recetas
+    nuevas = {115, 129, 62, 90, 36, 135, 56, 109,  # las que añade la tarea de productos para recetas
+              116, 117, 43, 48, 50, 51, 52, 169, 170, 86, 142}  # y el camino A del recetario
     assert incluidas | nuevas <= set(tabla)
     assert all(t in TIPOS and d > 0 for t, d in tabla.values())
 

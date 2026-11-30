@@ -35,7 +35,7 @@ def paths() -> dict[str, Path]:
         "recetas_raw": d / "raw" / "recetas", "recetario": d / "recetario.parquet",
         "recetario_ing": d / "recetario_ingredientes.parquet", "revision_recetas": d / "revision_recetas",
         "medidas": d / "medidas_caseras.csv", "equivalentes": ROOT / "config" / "equivalentes.toml",
-        "temporada": ROOT / "config" / "temporada.toml",
+        "temporada": ROOT / "config" / "temporada.toml", "alias": ROOT / "config" / "alias_alimentos.toml",
     }
 
 
@@ -227,7 +227,7 @@ def cmd_recetas(args) -> None:
     from optidieta.auditoria import puede_sobrescribir, resumen
     from optidieta.recetas import recetario as rc
     from optidieta.recetas.normalizar import cache_path, normalizar
-    from optidieta.recetas.tablas import load_equivalentes, load_medidas, load_temporada
+    from optidieta.recetas.tablas import load_alias, load_equivalentes, load_medidas, load_temporada
 
     p = paths()
     rev_dir = p["revision_recetas"]
@@ -253,6 +253,7 @@ def cmd_recetas(args) -> None:
     from optidieta.recetas.fuentes import preseleccionar
     eq = load_equivalentes(p["equivalentes"], alimentos)
     medidas = load_medidas(p["medidas"])
+    alias = load_alias(p["alias"], alimentos)
     todo = preseleccionar(brutas, args.n)
     if args.limit:
         todo = todo[:args.limit]
@@ -261,7 +262,7 @@ def cmd_recetas(args) -> None:
     print(f"Normalizando {len(todo)} recetas ({nuevas} nuevas) con {args.workers} en paralelo…", flush=True)
 
     def one(b):
-        return normalizar(b, alimentos, medidas, eq, norm_dir, model=args.model)
+        return normalizar(b, alimentos, medidas, eq, norm_dir, model=args.model, alias=alias)
 
     from concurrent.futures import ThreadPoolExecutor, as_completed
     recetas, no_receta, fallos = [], 0, 0

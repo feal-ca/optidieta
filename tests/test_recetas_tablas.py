@@ -3,7 +3,13 @@ from pathlib import Path
 import pytest
 
 from optidieta.alimentos import Alimento, load_alimentos
-from optidieta.recetas.tablas import load_equivalentes, load_medidas, load_temporada, validar_equivalentes
+from optidieta.recetas.tablas import (
+    load_alias,
+    load_equivalentes,
+    load_medidas,
+    load_temporada,
+    validar_equivalentes,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 ALIMENTOS = load_alimentos(ROOT / "data" / "alimentos.csv")
@@ -74,3 +80,16 @@ def test_medidas():
     assert g("palomitas", "grande de cine") == 100 and len(m[m.alimento == "Patatas fritas"]) == 2
     assert g("mejillón en conserva", "lata mediana") == 70
     assert not m.duplicated(["alimento", "medida"]).any()
+
+
+def test_alias():
+    a = load_alias(ROOT / "config" / "alias_alimentos.toml", ALIMENTOS)
+    assert "fresca" in a[1282] and "congelada" in a[1282]  # espinaca: los productos frescos usan el congelado
+    assert set(a) <= set(ALIMENTOS)
+
+
+def test_alias_id_inexistente(tmp_path):
+    f = tmp_path / "a.toml"
+    f.write_text('[nombres]\n999999 = "Nada"\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="999999"):
+        load_alias(f, ALIMENTOS)

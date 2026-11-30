@@ -55,6 +55,13 @@ EXCLUIR = (
     r"manteca de cerdo|margarina (flora|tulipan)|crema de soja|\bnata\b"
 )
 
+# Excepciones a EXCLUIR que piden las recetas (camino A del recetario, 2026-11-30).
+EXCEPCIONES = (
+    r"salsa de soja|nata (fresca )?(para cocinar|liquida|para montar)|preparado de carne picada|"
+    r"masa (fresca )?(de )?hojaldre|limon exprimido|cacao soluble|cacao en polvo|fiambre de pavo|"
+    r"pechuga de pavo|jamon cocido|\btofu\b"
+)
+
 Regla = tuple[tuple[int, ...] | None, str, str | None, dict[str, Any]]
 R: list[Regla] = [
     # ---- Fruta (27, 145) ----
@@ -83,7 +90,8 @@ R: list[Regla] = [
     ((145,), r"fresa", "Fresa", {}),
     ((145,), r"mix frutas tropical", "Mango, crudo", {}),
     # ---- Verdura (28, 29, 145, 127) ----
-    ((28,), r"canonigo|ensalada mezcla|rucula|brotes", "Lechuga", {}),
+    ((28,), r"rucula", "Rúcula", {}),
+    ((28,), r"canonigo|ensalada mezcla|brotes", "Lechuga", {}),
     ((28,), r"cogollos corazon", "Lechuga", {"g_por_unidad": 360}),
     ((28,), r"cogollos", "Lechuga", {"g_por_unidad": 300}),
     ((28,), r"lechuga iceberg$", "Lechuga", {"g_por_unidad": 500, "porcion_comestible": 0.85}),
@@ -130,7 +138,11 @@ R: list[Regla] = [
     ((29,), r"^tomate|tomates", "Tomate", {}),
     ((29,), r"yuca", X, {"porcion_comestible": 0.80}),
     ((29,), r"jengibre", "Jengibre", {}),
-    ((29,), r"perejil|cilantro|albahaca|hierbabuena|cebollino", "Perejil, fresco", {}),
+    ((29,), r"cilantro", "Cilantro", {}),
+    ((29,), r"cebollino", "Cebollino, crudo", {}),
+    ((29,), r"hierbabuena|menta", "Menta, fresca", {}),
+    ((29,), r"albahaca", "Albahaca", {}),
+    ((29,), r"perejil", "Perejil, fresco", {}),
     ((29,), r"vegetales para microondas|preparado de verdura|salteado de (pimientos|verduras)", "Pimiento rojo, crudo", {}),
     ((145,), r"salteado de verduras|salteado de setas|salteado rustico|coliflor, brocoli", "Brocoli, crudo", {}),
     ((145,), r"edamame", "Soja, fresca", {}),
@@ -181,6 +193,8 @@ R: list[Regla] = [
     ((60,), r"molde", "Pan blanco, de barra", {}),
     ((59, 60), r"pan|baguette|barra|bocadillo|hogaza|chapata|panecillo|pulguita", "Pan blanco, de barra", {}),
     # ---- Lácteos y huevos ----
+    (None, r"nata (fresca )?(para cocinar|liquida|para montar)", "Nata, líquida, para cocinar, 18% de grasa", {}),
+    (None, r"hojaldre", "Masa de hojaldre, cruda", {}),
     ((72,), r"bebida de soja", "Bebida de soja", {}),
     ((72,), r"bebida de (almendra|arroz|avena|avellana|coco)", "Bebida de soja", {"vegano": "sí"}),
     ((72,), r"leche en polvo", "Leche de vaca, semidesnatada, en polvo", {}),
@@ -219,6 +233,7 @@ R: list[Regla] = [
     ((38,), r"alas", "Pollo, ala, con piel, cruda", {"porcion_comestible": 0.60}),
     ((38,), r"contramuslo|muslo|jamoncito|cuartos traseros", "Pollo, muslo, con piel, crudo", {"porcion_comestible": 0.75}),
     ((38,), r"pollo|picanton", "Pollo, entero, con piel, crudo", {"porcion_comestible": 0.70}),
+    ((44,), r"preparado de carne picada|carne picada", "Carne picada", {}),
     ((37,), r"higado", "Hígado, de cerdo, crudo", {}),
     ((37,), r"panceta", "Cerdo, panceta, cruda", {}),
     ((37,), r"costilla", "Cerdo, chuleta, crudo", {"porcion_comestible": 0.70}),
@@ -234,6 +249,8 @@ R: list[Regla] = [
     ((31, 34, 149), r"bacalao", "Bacalao, crudo", {}),
     ((31, 34, 149), r"salmon", "Salmón", {}),
     ((31, 34, 149), r"atun", "Atún, crudo", {}),
+    ((31, 34, 149), r"dorada", "Dorada, cruda", {"porcion_comestible": 0.60}),
+    ((31, 34, 149), r"\brape\b", "Rape, cruda", {}),
     ((31, 34, 149), r"dorada|lubina|corvina|rodaballo|lenguado|gallineta|rape|panga|emperador|tintorera|fritura",
      "Lubina", {}),
     ((31,), r"trucha", "Trucha", {}),
@@ -243,6 +260,7 @@ R: list[Regla] = [
     ((31, 34, 149), r"pulpo", "Pulpo", {}),
     ((32,), r"mejillon", "Mejillón", {"porcion_comestible": 0.35}),
     ((32,), r"almeja|chirla|berberecho|coquina|navaja|ostra|vieira", "Almeja", {"porcion_comestible": 0.30}),
+    ((32, 150), r"langostino", "Langostino, crudo", {"porcion_comestible": 0.45}),
     ((32,), r"gamba|gambon|langostino|camaron|cigala|bogavante|cangrejo|buey", "Gamba roja, cruda", {"porcion_comestible": 0.45}),
     ((123,), r"mejillon", "Mejillón", {}),
     ((123,), r"almeja|almejon|berberecho", "Almeja", {}),
@@ -251,6 +269,7 @@ R: list[Regla] = [
     ((122,), r"sardin", "Sardina, enlatada, en aceite, escurrida", {}),
     ((122,), r"salmon al natural", "Salmón", {}),
     # ---- Aceite, sal, azúcar ----
+    ((112,), r"limon exprimido", "Limón, zumo, fresco", {}),
     ((112,), r"coco", "Aceite de coco", {}),
     ((112,), r"girasol", "Aceite de girasol", {}),
     ((112,), r"oliva virgen", "Aceite de oliva virgen extra", {}),
@@ -342,10 +361,43 @@ R: list[Regla] = [
     ((115,), r"pimienta", "Pimienta, negra", {}),
     ((115,), r"nuez moscada", "Nuez moscada", {}),
     ((115,), r"oregano", "Orégano, seco", {}),
-    ((115,), r"perejil|cilantro|eneldo", "Perejil, fresco", {}),
+    ((115,), r"cilantro", "Cilantro", {}),
+    ((115,), r"perejil|eneldo", "Perejil, fresco", {}),
     ((115,), r"pimenton|nora|pimientos secos", "Pimentón, en polvo", {}),
     ((115,), r"romero", "Romero", {}),
     ((115,), r"tomillo", "Tomillo, seco", {}),
+    # ---- Camino A del recetario: salsas, charcutería, vino, cacao, tofu ----
+    ((116,), r"mayonesa.*oliva", "Mayonesa, aceite de oliva", {}),
+    ((116,), r"mayonesa", "Mayonesa con aceite de girasol", {}),
+    ((116,), r"ketchup", "Ketchup", {}),
+    ((116,), r"mostaza", "Mostaza", {}),
+    ((116,), r".", X, {}),
+    ((117,), r"salsa de soja|^soja", "Salsa de soja", {}),
+    ((117,), r".", X, {}),
+    ((43, 51), r"chorizo", "Chorizo", {}),
+    ((43,), r"morcilla", "Morcilla", {}),
+    ((43,), r"salchicha|butifarra", "Salchicha fresca, cruda", {}),
+    ((43,), r".", X, {}),
+    ((48,), r"jamon cocido|cocido extra|paleta cocida", "Jamón cocido, categoría s/e", {}),
+    ((48,), r"pavo|pollo", "Pavo, fiambre", {}),
+    ((48,), r".", X, {}),
+    ((50,), r"jamon|paleta", "Jamon serrano", {}),
+    ((50,), r".", X, {}),
+    ((51,), r"salchichon", "Salchichón", {}),
+    ((51,), r"fuet|longaniza", "Fuet", {}),
+    ((51,), r"lomo", "Lomo embuchado", {}),
+    ((51,), r".", X, {}),
+    ((52,), r"bacon|bacón|panceta", "Bacon, crudo, con grasa separable", {}),
+    ((52,), r"frankfurt|cocidas|viena", 'Salchicha, tipo "frankfurt"', {}),
+    ((52,), r"salchicha", "Salchicha fresca, cruda", {}),
+    ((52,), r".", X, {}),
+    ((169,), r"vino", "Vino tinto", {}),
+    ((170,), r"vino", "Vino blanco", {}),
+    ((169, 170), r".", X, {}),
+    ((86,), r"cacao soluble|cacao en polvo", "Cacao en polvo, azucarado", {}),
+    ((86,), r".", X, {}),
+    ((142,), r"\btofu\b", "Tofu", {}),
+    ((142,), r".", X, {}),
     # ---- Sopa y caldo (129) ----
     ((129,), r"sopa", X, {}),
     ((129,), r"pastilla", "Cubito de caldo", {}),
@@ -386,6 +438,7 @@ def main(check: bool) -> None:
             return
     m = read_mapping(p["mapping"])
     excl = re.compile(norm(EXCLUIR))  # los nombres se normalizan (ñ→n, sin tildes): los patrones también
+    excep = re.compile(norm(EXCEPCIONES))
     rules = [(set(s) if s else None, re.compile(norm(rx)), b, ex) for s, rx, b, ex in R]
     sin_regla = []
     for i, row in m.iterrows():
@@ -394,7 +447,7 @@ def main(check: bool) -> None:
             continue
         name = norm(x.nombre)
         upd = {"revisado": "sí", "excluir": "no", "g_por_unidad": row.g_por_unidad}
-        if excl.search(name):
+        if excl.search(name) and not excep.search(name):
             upd["excluir"] = "sí"
         else:
             for subs, rx, b, ex in rules:

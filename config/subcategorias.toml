@@ -45,6 +45,18 @@ include = [
   135, # Aceitunas y encurtidos
   56,  # Queso lonchas, rallado y en porciones
   109, # Yogures griegos
+  # camino A del recetario: lo que piden las recetas que iban a revisión
+  116, # Mayonesa, ketchup y mostaza
+  117, # Otras salsas
+  43,  # Embutido (fresco)
+  48,  # Aves y jamón cocido
+  50,  # Jamón serrano
+  51,  # Embutido curado
+  52,  # Bacón y salchichas
+  169, # Vino tinto (para cocinar)
+  170, # Vino blanco (para cocinar)
+  86,  # Cacao soluble y chocolate a la taza
+  142, # Platos preparados fríos (solo el tofu)
 ]
 
 # Productos de un solo ingrediente: si no declaran alérgenos, se toman los de su alimento genérico.

@@ -63,3 +63,18 @@ def load_medidas(path: Path) -> pd.DataFrame:
     m = pd.read_csv(path, sep=";", dtype={"alimento": str, "medida": str}, keep_default_na=False)
     m["gramos"] = m["gramos"].astype(float)
     return m[["alimento", "medida", "gramos"]]
+
+
+def load_alias(path: Path, alimentos: Mapping[int, Alimento]) -> dict[int, str]:
+    """bedca_id → nombre con el que el modelo ve el alimento en las recetas.
+
+    Para cuando el alimento BEDCA cubre productos en otro estado (la espinaca fresca usa el dato de la congelada,
+    el limón entero el del zumo) y su nombre haría que el modelo lo descartara.
+    """
+    with open(path, "rb") as f:
+        raw = tomllib.load(f)["nombres"]
+    out = {int(k): str(v) for k, v in raw.items()}
+    faltan = sorted(k for k in out if k not in alimentos)
+    if faltan:
+        raise ValueError(f"alias de alimentos que no están en alimentos.csv revisado: {faltan}")
+    return out

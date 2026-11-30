@@ -76,8 +76,9 @@ REGLAS = """Normalizas recetas para un planificador de menús semanales. Devuelv
 
 
 def sistema(alimentos: Mapping[int, Alimento], medidas: pd.DataFrame,
-            equivalentes: Mapping[str, frozenset[int]]) -> str:
-    lista = "\n".join(f"{a.bedca_id}: {a.bedca_nombre} ({a.grupo})"
+            equivalentes: Mapping[str, frozenset[int]], alias: Mapping[int, str] | None = None) -> str:
+    alias = alias or {}
+    lista = "\n".join(f"{a.bedca_id}: {alias.get(a.bedca_id, a.bedca_nombre)} ({a.grupo})"
                       for a in sorted(alimentos.values(), key=lambda a: a.bedca_nombre))
     med = "\n".join(f"{r.alimento} | {r.medida} | {r.gramos:g}" for r in medidas.itertuples())
     eq = "\n".join(f"{g}: {', '.join(str(i) for i in sorted(ids))}" for g, ids in sorted(equivalentes.items()))
@@ -124,14 +125,14 @@ def cache_path(cache_dir: Path, rid: str) -> Path:
 
 def normalizar(b: RecetaBruta, alimentos: Mapping[int, Alimento], medidas: pd.DataFrame,
                equivalentes: Mapping[str, frozenset[int]], cache_dir: Path, run=run_claude,
-               model: str = "haiku") -> Receta | None:
+               model: str = "haiku", alias: Mapping[int, str] | None = None) -> Receta | None:
     """Receta normalizada, o None si el modelo dice que no es una receta cocinable."""
     f = cache_path(cache_dir, b.id)
     if f.exists():
         d = json.loads(f.read_text(encoding="utf-8"))
     else:
         cmd = claude_texto_cmd(prompt(b), schema(alimentos, equivalentes), model,
-                               system=sistema(alimentos, medidas, equivalentes))
+                               system=sistema(alimentos, medidas, equivalentes, alias))
         res = run(cmd)
         if res.get("is_error") or "structured_output" not in res:
             raise RuntimeError(f"respuesta sin datos para {b.id}: {str(res.get('result'))[:200]}")

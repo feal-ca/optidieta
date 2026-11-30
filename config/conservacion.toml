@@ -45,3 +45,15 @@
 78 = ["seco", 365]        # Cereales
 89 = ["seco", 365]        # Azúcar y edulcorante
 90 = ["seco", 365]        # Mermelada y miel
+# camino A del recetario
+43 = ["fresco", 5]        # Embutido fresco (chorizo, morcilla, salchicha fresca)
+48 = ["refrigerado", 10]  # Aves y jamón cocido
+50 = ["refrigerado", 30]  # Jamón serrano
+51 = ["refrigerado", 30]  # Embutido curado
+52 = ["refrigerado", 14]  # Bacón y salchichas
+142 = ["refrigerado", 14] # Platos preparados fríos (tofu)
+116 = ["conserva", 180]   # Mayonesa, ketchup y mostaza (cerrado)
+117 = ["conserva", 180]   # Otras salsas (cerrado)
+86 = ["seco", 365]        # Cacao soluble
+169 = ["seco", 365]       # Vino tinto
+170 = ["seco", 365]       # Vino blanco

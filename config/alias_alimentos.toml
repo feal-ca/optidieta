@@ -1,0 +1,10 @@
+# Nombre con el que el modelo de lenguaje ve un alimento al normalizar recetas (bedca_id → nombre).
+# Sirve cuando el alimento BEDCA cubre productos de Mercadona en otro estado: BEDCA no tiene espinaca ni coliflor
+# frescas y los productos frescos usan el dato de la congelada; el limón entero usa el del zumo.
+# Sin alias, el modelo descarta el alimento porque la receta pide otro estado.
+[nombres]
+1282 = "Espinaca (fresca o congelada)"
+859 = "Coliflor (fresca o congelada)"
+411 = "Limón (entero o zumo)"
+2411 = "Puerro (fresco o congelado)"
+2160 = "Pan blanco (de barra o de molde)"

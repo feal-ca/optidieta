@@ -86,3 +86,8 @@ def test_grupo_equiv_solo_en_sustituibles(tmp_path):
     salida = {**SALIDA, "ingredientes": [{**SALIDA["ingredientes"][0], "papel": "nucleo"}, *SALIDA["ingredientes"][1:]]}
     r = normalizar(BRUTA, ALIMENTOS, MEDIDAS, EQ, tmp_path, run=runner(salida, []))
     assert r is not None and r.ingredientes[0].papel == "nucleo" and r.ingredientes[0].grupo_equiv == ""
+
+
+def test_sistema_usa_nombre_para_recetas():
+    s = sistema(ALIMENTOS, MEDIDAS, EQ, alias={2403: "Patata (nueva o vieja)"})
+    assert "2403: Patata (nueva o vieja) (tuberculo)" in s and "2403: Patata, cruda" not in s
