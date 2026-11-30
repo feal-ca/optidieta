@@ -58,10 +58,19 @@ def test_medidas():
     assert list(m.columns) == ["alimento", "medida", "gramos"]
 
     def g(alimento, medida):
-        fila = m[m.alimento.str.lower().str.contains(alimento) & m.medida.str.lower().str.contains(medida)]
+        fila = m[m.alimento.str.lower().str.contains(alimento, regex=False)
+                 & m.medida.str.lower().str.contains(medida, regex=False)]
         assert len(fila), (alimento, medida)
         return float(fila.gramos.iloc[0])
 
     assert g("cebolla", "mediana") == 150
     assert g("garbanzo", "ración") == 80
     assert g("aceite", "cs") == 10
+    # correcciones de la revisión fila a fila contra el PDF
+    assert g("huevo entero", "unidad (mediano") == 58  # 53–63 g en la fuente: punto medio
+    assert g("magdalena", "unidad") == 30 and not len(m[(m.alimento == "Magdalena y valenciana")
+                                                         & (m.medida == "ración")])
+    assert g("pan para hamburguesa", "pequeño") == 55 and len(m[m.alimento == "Pan para perrito"]) == 1
+    assert g("palomitas", "grande de cine") == 100 and len(m[m.alimento == "Patatas fritas"]) == 2
+    assert g("mejillón en conserva", "lata mediana") == 70
+    assert not m.duplicated(["alimento", "medida"]).any()
