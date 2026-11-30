@@ -14,6 +14,7 @@ class Nutrient:
     off_factor: float = 1.0
     bedca_factor: float = 1.0  # unidad de BEDCA → unidad interna
     bedca_sum: bool = False  # suma los bedca_ids en vez de quedarse con el primero
+    usda_nbrs: tuple[int, ...] = ()  # nutrient_nbr de USDA SR Legacy, por orden de preferencia
 
 
 N = Nutrient
@@ -51,6 +52,11 @@ NUTRIENTS: list[Nutrient] = [
     N("colesterol_mg", "Colesterol", "mg", (433,)),
     # EPA (c_id 231) + DHA (c_id 260), que BEDCA da en g/100 g
     N("epa_dha_mg", "Omega-3 EPA+DHA", "mg", (231, 260), bedca_factor=1000, bedca_sum=True),
+    # BEDCA no los trae para los alimentos del catálogo: salen de USDA SR Legacy (dominio público)
+    N("ala_g", "Ácido alfa-linolénico (ALA)", "g", usda_nbrs=(851, 619)),
+    N("la_g", "Ácido linoleico", "g", usda_nbrs=(675, 618)),
+    N("vit_k_ug", "Vitamina K", "µg", usda_nbrs=(430,)),
+    N("colina_mg", "Colina", "mg", usda_nbrs=(421,)),
 ]
 del N
 
@@ -63,3 +69,8 @@ def col(key: str) -> str:
 
 def known_col(key: str) -> str:
     return f"k_{key}"
+
+
+def source_col(key: str) -> str:
+    """Procedencia del valor: mercadona, off, bedca, bedca_mismo_nombre, usda, estimado o vacío."""
+    return f"s_{key}"

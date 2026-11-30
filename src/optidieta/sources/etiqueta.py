@@ -16,7 +16,8 @@ from optidieta.nutrients import BY_KEY, NUTRIENTS
 PERSPECTIVA_TRASERA = 9
 MACROS = ["energia_kcal", "grasa_g", "grasa_sat_g", "hidratos_g", "azucares_g", "fibra_g", "proteina_g"]
 # Sin EPA+DHA: las etiquetas suelen dar "omega-3" total (incluye ALA vegetal), que no es lo mismo.
-MICROS = [n.key for n in NUTRIENTS if n.key not in MACROS and n.key not in ("sodio_mg", "cloruro_mg", "epa_dha_mg")]
+MICROS = [n.key for n in NUTRIENTS if n.key not in MACROS and n.key not in ("sodio_mg", "cloruro_mg", "epa_dha_mg",
+                                                                              "ala_g", "la_g", "vit_k_ug", "colina_mg")]
 _UNIT_FACTOR = {("g", "mg"): 1000, ("g", "µg"): 1e6, ("mg", "µg"): 1000, ("mg", "g"): 1e-3, ("µg", "g"): 1e-6,
                 ("µg", "mg"): 1e-3}
 

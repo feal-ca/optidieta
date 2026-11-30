@@ -12,7 +12,7 @@ import requests
 
 from optidieta.catalog import build_catalog
 from optidieta.mapping import merge, propose, read_mapping, write_mapping
-from optidieta.sources import bedca, etiqueta, mercadona, off
+from optidieta.sources import bedca, etiqueta, mercadona, off, usda
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -26,7 +26,7 @@ def paths() -> dict[str, Path]:
     return {
         "data": d, "raw": d / "raw", "merca": d / "raw" / "mercadona", "bedca": d / "raw" / "bedca",
         "off": d / "raw" / "off", "etiquetas": d / "raw" / "etiquetas", "products": d / "raw" / "products.json",
-        "bedca_frame": d / "raw" / "bedca.parquet",
+        "bedca_frame": d / "raw" / "bedca.parquet", "usda": d / "raw" / "usda", "alimentos": d / "alimentos.csv",
         "mapping": d / "mapping.csv", "catalog": d / "catalog.parquet",
         "subcats": ROOT / "config" / "subcategorias.toml",
     }
@@ -49,6 +49,10 @@ def _progress(label):
 def cmd_fetch(args) -> None:
     p = paths()
     s = requests.Session()
+    if args.solo_usda:
+        print("USDA SR Legacy…", flush=True)
+        print(f"  {usda.fetch_sr_legacy(p['usda'], session=s)}")
+        return
     if args.refresh:
         mercadona.clear_listings(p["merca"])
     print("Mercadona…", flush=True)
@@ -71,6 +75,9 @@ def cmd_fetch(args) -> None:
 
     print("Open Food Facts…", flush=True)
     fetch_labels(prods, p["off"], s, args.delay * 1.5)
+    if not args.sin_usda:
+        print("USDA SR Legacy…", flush=True)
+        usda.fetch_sr_legacy(p["usda"], session=s)
     print("Hecho.")
 
 
@@ -187,6 +194,8 @@ def main(argv=None) -> None:
     f = sub.add_parser("fetch", help="descarga Mercadona, BEDCA y Open Food Facts (con caché)")
     f.add_argument("--refresh", action="store_true", help="vuelve a bajar listados y precios de Mercadona")
     f.add_argument("--delay", type=float, default=1.0)
+    f.add_argument("--sin-usda", action="store_true", help="no descarga USDA SR Legacy")
+    f.add_argument("--solo-usda", action="store_true", help="solo descarga USDA SR Legacy")
     f.set_defaults(fn=cmd_fetch)
     sub.add_parser("propose", help="propone emparejamientos en data/mapping.csv").set_defaults(fn=cmd_propose)
     e = sub.add_parser("etiquetas", help="lee con Claude (suscripción) la foto de la etiqueta de Mercadona")

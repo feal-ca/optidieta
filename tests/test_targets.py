@@ -75,3 +75,11 @@ def test_for_diet_turns_off_fish_only_targets():
     veg = {c.key: c.active for c in for_diet(cs, "vegetariana")}
     assert on["epa_dha_mg"] and not veg["epa_dha_mg"]
     assert veg["proteina_g"]
+
+
+def test_objetivos_nutrientes_nuevos():
+    cs = {c.key: c for c in default_constraints(Profile("m", 35, 60.0))}
+    assert cs["vit_k_ug"].min == pytest.approx(60.0)
+    assert cs["ala_g"].kind == "pct_energia" and cs["ala_g"].min == pytest.approx(0.005)
+    assert cs["la_g"].min == pytest.approx(0.04)
+    assert cs["colina_mg"].min == pytest.approx(400)

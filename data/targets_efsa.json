@@ -39,6 +39,10 @@
     "vit_b6_mg": {"min": {"h": 1.7, "m": 1.6}, "fuente": "EFSA PRI"},
     "vit_b12_ug": {"min": 4, "fuente": "EFSA AI"},
     "vit_c_mg": {"min": {"h": 110, "m": 95}, "fuente": "EFSA PRI"},
-    "folato_ug": {"min": 330, "fuente": "EFSA PRI"}
+    "folato_ug": {"min": 330, "fuente": "EFSA PRI"},
+    "ala_g": {"kind": "pct_energia", "kcal_por_g": 9, "min": 0.005, "fuente": "EFSA AI 0,5 % E"},
+    "la_g": {"kind": "pct_energia", "kcal_por_g": 9, "min": 0.04, "fuente": "EFSA AI 4 % E"},
+    "vit_k_ug": {"min": {"por_kg": 1}, "fuente": "EFSA AI filoquinona 1 µg/kg"},
+    "colina_mg": {"min": 400, "fuente": "EFSA AI adultos"}
   }
 }
