@@ -1,0 +1,104 @@
+"""Receta normalizada (gramos por ración de alimentos genéricos) y su validación automática."""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from optidieta.alimentos import Alimento
+
+PAPELES = ("nucleo", "ajustable", "opcional", "sustituible")
+FRANJAS = ("desayuno", "comida", "merienda", "cena")
+GRASAS = ("aceite_oliva", "otra_grasa")
+# energía por ración (kcal) y gramos por ración admitidos según el tipo de franja
+KCAL_PRINCIPAL = (150.0, 1000.0)
+KCAL_LIGERA = (50.0, 600.0)
+GRAMOS_PRINCIPAL = (100.0, 900.0)
+MAX_MIN = 600
+
+
+@dataclass(frozen=True)
+class Ingrediente:
+    texto: str
+    alimento_id: int
+    g_racion: float
+    papel: str
+    g_min: float
+    g_max: float
+    grupo_equiv: str = ""
+    g_estimado: bool = False
+
+
+@dataclass(frozen=True)
+class Receta:
+    id: str
+    nombre: str
+    fuente: str
+    url: str
+    adaptada_de: str
+    raciones: int
+    raciones_estimadas: bool
+    ingredientes: tuple[Ingrediente, ...]
+    pasos: tuple[str, ...]
+    activo_min: int
+    total_min: int
+    tiempo_estimado: bool
+    nevera_dias: int
+    congelable: bool
+    franjas: frozenset[str]
+
+
+def rango_por_defecto(papel: str, grupo: str, g: float) -> tuple[float, float]:
+    """Rango de gramos por ración cuando el modelo no da otro. `grupo` es el grupo AESAN del alimento."""
+    if papel in ("nucleo", "sustituible"):
+        return (g * 0.9, g * 1.1)
+    if papel == "ajustable":
+        return (5, 15) if grupo in GRASAS else (g * 0.75, g * 1.25)
+    if papel == "opcional":
+        return (0, g)
+    raise ValueError(f"papel desconocido: {papel}")
+
+
+def es_principal(franjas: frozenset[str]) -> bool:
+    return bool(franjas & {"comida", "cena"})
+
+
+def problemas(r: Receta, alimentos: Mapping[int, Alimento], kcal_100g: Mapping[int, float],
+              equivalentes: Mapping[str, frozenset[int]] | None = None) -> list[str]:
+    """Lista vacía si la receta es válida. Con `equivalentes`, comprueba también los grupos de los sustituibles."""
+    out: list[str] = []
+    for f in sorted(r.franjas - set(FRANJAS)):
+        out.append(f"franja no válida: {f}")
+    if not r.franjas:
+        out.append("sin franjas")
+    if not 1 <= r.raciones <= 20:
+        out.append(f"raciones fuera de rango: {r.raciones}")
+    if not 0 < r.activo_min <= r.total_min <= MAX_MIN:
+        out.append(f"tiempo no válido: activo {r.activo_min} min, total {r.total_min} min")
+    if not r.ingredientes:
+        out.append("sin ingredientes")
+    kcal = gramos = 0.0
+    for i in r.ingredientes:
+        nombre = f"«{i.texto}»"
+        if i.alimento_id not in alimentos:
+            out.append(f"{nombre}: alimento {i.alimento_id} no existe en alimentos.csv revisado")
+        if i.papel not in PAPELES:
+            out.append(f"{nombre}: papel no válido {i.papel!r}")
+        if not i.g_min <= i.g_racion <= i.g_max:
+            out.append(f"{nombre}: {i.g_racion:g} g fuera de su rango [{i.g_min:g}, {i.g_max:g}]")
+        if i.papel == "nucleo" and i.g_racion <= 0:
+            out.append(f"{nombre}: ingrediente de núcleo con 0 g")
+        if i.grupo_equiv and i.papel != "sustituible":
+            out.append(f"{nombre}: grupo_equiv {i.grupo_equiv!r} en un ingrediente que no es sustituible")
+        if i.papel == "sustituible" and equivalentes is not None:
+            if i.grupo_equiv not in equivalentes:
+                out.append(f"{nombre}: grupo de equivalentes {i.grupo_equiv!r} no existe")
+            elif i.alimento_id not in equivalentes[i.grupo_equiv]:
+                out.append(f"{nombre}: el alimento {i.alimento_id} no está en el grupo {i.grupo_equiv}")
+        kcal += i.g_racion * kcal_100g.get(i.alimento_id, 0.0) / 100
+        gramos += i.g_racion
+    if r.ingredientes and r.franjas:
+        lo, hi = KCAL_PRINCIPAL if es_principal(r.franjas) else KCAL_LIGERA
+        if not lo <= kcal <= hi:
+            out.append(f"energía por ración {kcal:.0f} kcal fuera de [{lo:g}, {hi:g}]")
+        if es_principal(r.franjas) and not GRAMOS_PRINCIPAL[0] <= gramos <= GRAMOS_PRINCIPAL[1]:
+            out.append(f"{gramos:.0f} gramos por ración fuera de [{GRAMOS_PRINCIPAL[0]:g}, {GRAMOS_PRINCIPAL[1]:g}]")
+    return out
