@@ -1,0 +1,162 @@
+bedca_id;bedca_nombre;grupo;alergenos;contaminantes;usda_fdc_id;usda_desc;revisado
+748;Aceite de coco;otra_grasa;;;;;sí
+2541;Aceite de girasol;otra_grasa;;;;;sí
+2543;Aceite de oliva;aceite_oliva;;;;;sí
+2544;Aceite de oliva virgen extra;aceite_oliva;;;;;sí
+2212;Acelga, cruda;verdura;;;;;sí
+1623;Aguacate;fruta;;;;;sí
+2361;Ajo;condimento;;;;;sí
+1176;Alcachofa, cruda;verdura;;;;;sí
+1626;Almeja;marisco;moluscos;;;;sí
+896;Almendra, cruda;fruto_seco;frutos_cascara;;;;sí
+898;Alubia blanca, en conserva;legumbre;;;;;sí
+1458;Anacardo, crudo;fruto_seco;frutos_cascara;;;;sí
+2366;Apio, crudo;verdura;apio;;;;sí
+2011;Arandano;fruta;;;;;sí
+1630;Arroz;cereal_refinado;;arsenico_arroz;;;sí
+56;Arroz integral, crudo;cereal_integral;;arsenico_arroz;;;sí
+2130;Atún en aceite de oliva isabel;pescado;pescado;;;;sí
+2134;Atún, crudo;pescado;pescado;;;;sí
+1633;Avellana;fruto_seco;frutos_cascara;;;;sí
+1010;Avena, cruda;cereal_integral;gluten;;;;sí
+2642;Azúcar blanca;dulce;;;;;sí
+1221;Azúcar moreno;dulce;;;;;sí
+2302;Bacalao, crudo;pescado;pescado;;;;sí
+70;Batata, cruda;tuberculo;;;;;sí
+2491;Bebida de soja;lacteo;soja;;;;sí
+2370;Berenjena;verdura;;;;;sí
+388;Brocoli, crudo;verdura;;;;;sí
+805;Caballa, enlatada en aceite, escurrida;pescado;pescado;;;;sí
+1238;Cacahuete, crudo, con cáscara;fruto_seco;cacahuete;;;;sí
+2376;Calabacín;verdura;;;;;sí
+2378;Calabaza, cruda;verdura;;;;;sí
+807;Calamar, crudo;marisco;moluscos;;;;sí
+2213;Caqui;fruta;;;;;sí
+1951;Castaña, cruda;fruto_seco;;;;;sí
+2381;Cebolla;verdura;;;;;sí
+2257;Cerdo, chuleta, crudo;carne_roja;;;;;sí
+2259;Cerdo, lomo, crudo;carne_roja;;;;;sí
+1924;Cerdo, panceta, cruda;carne_roja;;;;;sí
+1032;Cereales desayuno base de maíz y trigo;cereal_refinado;gluten;;;;sí
+2220;Cereza;fruta;;;;;sí
+1656;Champiñon;verdura;;;;;sí
+36;Col de bruselas, congelada;verdura;;;;;sí
+859;Coliflor, congelada, cruda;verdura;;;;;sí
+1162;Conejo de granja, carne, cruda;carne_blanca;;;;;sí
+2266;Cordero, costilla, crudo;carne_roja;;;;;sí
+2224;Dátil;fruta;;;;;sí
+2388;Endibia;verdura;;;;;sí
+2390;Escarola;verdura;;;;;sí
+1179;Espárrago, verde;verdura;;;;;sí
+1669;Esparragos blancos en conserva;verdura;;;;;sí
+1282;Espinaca, congelada, cruda;verdura;;;;;sí
+914;Frambuesa, cruda;fruta;;;;;sí
+2225;Fresa;fruta;;;;;sí
+817;Gamba roja, cruda;marisco;crustaceos;;;;sí
+1292;Garbanzo, en conserva;legumbre;;;;;sí
+1020;Garbanzo, seco, crudo;legumbre;;;;;sí
+2226;Granada;fruta;;;;;sí
+1175;Guisante, congelado, crudo;verdura;;;;;sí
+2193;Guisantes en conserva;verdura;;;;;sí
+2194;Haba, fresca;verdura;;;;;sí
+2644;Harina de maíz;cereal_refinado;;;;;sí
+2677;Harina de trigo;cereal_refinado;gluten;;;;sí
+1113;Harina de trigo, integral;cereal_integral;gluten;;;;sí
+2270;Higado de pollo, crudo;carne_blanca;;;;;sí
+967;Hígado, de cerdo, crudo;carne_roja;;;;;sí
+1053;Hígado, de vaca/buey, crudo;carne_roja;;;;;sí
+2127;Huevo de gallina fresco;huevo;huevo;;;;sí
+760;Huevo de gallina, pasado por agua;huevo;huevo;;;;sí
+1995;Jengibre;condimento;;;;;sí
+1906;Judía blanca;legumbre;;;;;sí
+1881;Judía pinta;legumbre;;;;;sí
+2198;Judía verde, cruda;verdura;;;;;sí
+2228;Kiwi;fruta;;;;;sí
+1694;Leche de vaca, entera;lacteo;leche;;;;sí
+1318;Leche de vaca, semidesnatada, en polvo;lacteo;leche;;;;sí
+915;Leche, desnatada, pasteurizada;lacteo;leche;;;;sí
+916;Leche, semidesnatada, pasteurizada;lacteo;leche;;;;sí
+2399;Lechuga;verdura;;;;;sí
+1126;Lenteja, en conserva;legumbre;;;;;sí
+1065;Lenteja, seca, cruda;legumbre;;;;;sí
+1001;Lima, cruda;fruta;;;;;sí
+411;Limón, zumo, fresco;fruta;;;;;sí
+1703;Lubina;pescado;pescado;;;;sí
+2054;Maíz en conserva;verdura;;;;;sí
+1114;Maíz, en mazorca, crudo;verdura;;;;;sí
+2229;Mandarina;fruta;;;;;sí
+1186;Mango, crudo;fruta;;;;;sí
+756;Mantequilla salada;otra_grasa;leche;;;;sí
+2231;Manzana;fruta;;;;;sí
+1333;Margarina de maíz;otra_grasa;;;;;sí
+1710;Mejillon;marisco;moluscos;;;;sí
+2232;Melocotón;fruta;;;;;sí
+2234;Melón;fruta;;;;;sí
+1713;Merluza fresca;pescado;pescado;;;;sí
+2235;Naranja;fruta;;;;;sí
+1722;Nuez;fruto_seco;frutos_cascara;;;;sí
+2160;Pan blanco, de barra;cereal_refinado;gluten;;;;sí
+1912;Pan de centeno;cereal_refinado;gluten;;;;sí
+2163;Pan integral;cereal_integral;gluten;;;;sí
+1008;Papaya, cruda;fruta;;;;;sí
+1118;Pasta alimenticia, con huevo, cruda;cereal_refinado;gluten,huevo;;;;sí
+1073;Pasta alimenticia, con vegetales, cruda;cereal_refinado;gluten;;;;sí
+1117;Pasta alimenticia, cruda;cereal_refinado;gluten;;;;sí
+1074;Pasta alimenticia, integral, cruda;cereal_integral;gluten;;;;sí
+2403;Patata, cruda;tuberculo;;;;;sí
+976;Pato, entero, crudo;carne_blanca;;;;;sí
+2288;Pavo, pechuga, con piel, crudo;carne_blanca;;;;;sí
+2407;Pepino;verdura;;;;;sí
+2241;Pera;fruta;;;;;sí
+249;Perejil, fresco;condimento;;;;;sí
+2409;Pimiento rojo, crudo;verdura;;;;;sí
+1847;Pimiento verde, crudo;verdura;;;;;sí
+2242;Piña;fruta;;;;;sí
+1167;Piña, enlatada en su jugo;fruta;;;;;sí
+1734;Pipa de calabaza;fruto_seco;;;;;sí
+2205;Pipa de girasol;fruto_seco;;;;;sí
+2207;Pistacho;fruto_seco;frutos_cascara;;;;sí
+1737;Platano;fruta;;;;;sí
+1386;Pollo, ala, con piel, cruda;carne_blanca;;;;;sí
+1387;Pollo, entero, con piel, crudo;carne_blanca;;;;;sí
+993;Pollo, muslo, con piel, crudo;carne_blanca;;;;;sí
+260;Pollo, pechuga, con piel, crudo;carne_blanca;;;;;sí
+2246;Pomelo;fruta;;;;;sí
+2411;Puerro, crudo y congelado;verdura;;;;;sí
+1738;Pulpo;marisco;moluscos;;;;sí
+2499;Queso brie;lacteo;leche;;;;sí
+2500;Queso cabra, curado;lacteo;leche;;;;sí
+1005;Queso Cheddar;lacteo;leche;;;;sí
+1901;Queso curado, genérico;lacteo;leche;;;;sí
+2505;Queso emmental;lacteo;leche;;;;sí
+2507;Queso fresco de burgos;lacteo;leche;;;;sí
+934;Queso fresco, cabra;lacteo;leche;;;;sí
+1398;Queso gouda;lacteo;leche;;;;sí
+1787;Queso mozzarella;lacteo;leche;;;;sí
+2512;Queso parmesano;lacteo;leche;;;;sí
+2514;Queso roquefort;lacteo;leche;;;;sí
+2515;Queso semicurado, genérico;lacteo;leche;;;;sí
+2516;Queso tierno, genérico;lacteo;leche;;;;sí
+1083;Quinoa, cruda;cereal_integral;;;;;sí
+2415;Rábano;verdura;;;;;sí
+2416;Remolacha, en conserva;verdura;;;;;sí
+2417;Repollo;verdura;;;;;sí
+866;Sal de mar;condimento;;;;;sí
+2033;Sal yodada;condimento;;;;;sí
+1749;Salmón;pescado;pescado;;;;sí
+1998;Salvado de trigo;cereal_integral;gluten;;;;sí
+1419;Sardina, enlatada, en aceite, escurrida;pescado;pescado;;;;sí
+2039;Semilla de lino;fruto_seco;;;;;sí
+2635;Sepia;marisco;moluscos;;;;sí
+1127;Sésamo, semilla;fruto_seco;sesamo;;;;sí
+1124;Soja, fresca;legumbre;soja;;;;sí
+1129;Soja, seca, cruda;legumbre;soja;;;;sí
+296;Ternera, lomo, crudo, con grasa separable;carne_roja;;;;;sí
+2421;Tomate;verdura;;;;;sí
+298;Tomate, maduro, pelado y triturado, enlatado;verdura;;;;;sí
+1760;Trucha;pescado;pescado;;;;sí
+2249;Uva blanca;fruta;;;;;sí
+1762;Uva pasa;fruta;;;;;sí
+1927;"Yogur ""tipo bio"", natural";lacteo;leche;;;;sí
+2040;Yogur de soja;lacteo;soja;;;;sí
+2424;Zanahoria, cruda;verdura;;;;;sí
