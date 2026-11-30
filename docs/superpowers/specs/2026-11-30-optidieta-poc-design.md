@@ -142,12 +142,17 @@ Explicaciones: fijadas las binarias de la solución, se resuelve el problema lin
 
 Si no hay solución: el LP elástico que ya existe se extiende para decir qué bloquea (presupuesto, tiempo, un nutriente) y cuánto faltaría.
 
-Rendimiento (decidido por el usuario): menos de 5 s por plan como objetivo y 60 s como límite duro. *Decisión del diseñador:* para llegar a 5 s el modelo se resuelve en dos etapas en lugar de asignar cada receta a cada franja de golpe:
+Rendimiento (decidido por el usuario): menos de 5 s por plan como objetivo y 60 s como límite duro. Se decide midiendo (acordado con el usuario):
 
-1. Selección: qué recetas entran en la semana y cuántas raciones de cada una, con las cantidades ajustables, los productos, los envases, el presupuesto, los nutrientes semanales por persona, los grupos AESAN, los contaminantes y la variedad. Son unas pocas centenas de variables enteras.
-2. Calendario: reparte las raciones elegidas entre días y franjas respetando el tiempo de cocina de cada día, cocinar una vez para varios días, la energía diaria y la caducidad. Es un problema pequeño. Si no tiene solución, se añade un corte a la etapa 1 (por ejemplo, limitar las recetas largas) y se repite.
+1. Primero se construye el modelo conjunto descrito arriba y se mide en los tres casos de referencia. Si resuelve en menos de 5 s, se usa tal cual.
+2. Solo si es más lento, se resuelve en dos etapas:
+   - Selección: qué recetas entran en la semana y cuántas raciones de cada una, con cantidades ajustables, productos, envases, presupuesto, nutrientes semanales por persona, grupos AESAN, contaminantes y variedad. Todo el coste vive aquí.
+   - Calendario: reparte las raciones entre días y franjas respetando el tiempo de cocina de cada día, cocinar una vez para varios días, la energía diaria y la caducidad. Solo comprueba que la semana cabe; no cambia el coste.
+   - Si el calendario no cabe, se añade a la selección un corte que excluye exactamente esa selección y se repite; así la primera selección que cabe es la óptima del modelo conjunto. Solo tras varias vueltas se usan cortes más amplios (por ejemplo, limitar las recetas largas), que convergen antes pero pueden descartar el óptimo.
+   - El coste de la primera selección es un mínimo: ningún plan válido puede costar menos. La app muestra la distancia entre el plan final y ese mínimo ("como mucho un 3 % por encima del mejor posible").
+3. Un test permanente compara el modelo conjunto (con más tiempo) y el de dos etapas en los casos de referencia, para poder decirle al dietista cuánto se acercan los planes rápidos.
 
-Antes de resolver se filtran las recetas por dieta, ingredientes vetados y temporada, y se preseleccionan unas 150 candidatas. Holgura del 1–2 % y, al agotar el tiempo, la mejor solución encontrada. El plan de trabajo empieza el modelo con una prueba de rendimiento sobre datos reales para confirmar los 5 s antes de construir el resto encima.
+Antes de resolver se filtran las recetas por dieta, ingredientes vetados y temporada, y se preseleccionan unas 150 candidatas. Holgura del 1–2 % y, al agotar el tiempo, la mejor solución encontrada.
 
 Valores por defecto del hogar: tiempo activo de 30 min entre semana y 60 min en fin de semana; despensa básica marcada (sal, aceite de oliva, pimienta, especias comunes), que no se compra esa semana pero sí cuenta en el coste por lo que se usa. Lo que no esté en despensa se compra.
 
