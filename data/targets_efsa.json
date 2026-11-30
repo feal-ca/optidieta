@@ -43,6 +43,6 @@
     "ala_g": {"kind": "pct_energia", "kcal_por_g": 9, "min": 0.005, "fuente": "EFSA AI 0,5 % E"},
     "la_g": {"kind": "pct_energia", "kcal_por_g": 9, "min": 0.04, "fuente": "EFSA AI 4 % E"},
     "vit_k_ug": {"min": {"por_kg": 1}, "fuente": "EFSA AI filoquinona 1 µg/kg"},
-    "colina_mg": {"min": 400, "fuente": "EFSA AI adultos"}
+    "colina_mg": {"min": 400, "blando": true, "active": false, "fuente": "EFSA AI adultos"}
   }
 }

@@ -83,3 +83,10 @@ def test_objetivos_nutrientes_nuevos():
     assert cs["ala_g"].kind == "pct_energia" and cs["ala_g"].min == pytest.approx(0.005)
     assert cs["la_g"].min == pytest.approx(0.04)
     assert cs["colina_mg"].min == pytest.approx(400)
+
+
+def test_tipo_y_objetivos_blandos():
+    cs = {c.key: c for c in default_constraints(Profile("m", 35, 60.0))}
+    assert cs["calcio_mg"].tipo == "PRI" and cs["vit_b12_ug"].tipo == "AI" and cs["grasa_g"].tipo == "otro"
+    assert cs["colina_mg"].blando and not cs["colina_mg"].active  # el LP diario no sabe de objetivos blandos
+    assert not cs["vit_k_ug"].blando and cs["vit_k_ug"].active

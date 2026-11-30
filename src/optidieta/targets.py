@@ -32,6 +32,8 @@ class Constraint:
     kind: Literal["abs", "pct_energia"] = "abs"
     kcal_por_g: float | None = None
     fuente: str = ""
+    tipo: str = ""  # PRI (requerimiento), AI (ingesta adecuada) u otro (rango de energía, límite OMS…)
+    blando: bool = False  # objetivo orientativo: se muestra y se persigue, pero no hace imposible un plan
 
 
 def _load(path: Path) -> dict:
@@ -58,6 +60,14 @@ def energy_kcal(p: Profile, path: Path = DEFAULT_PATH) -> float:
     raise ValueError(p)
 
 
+def _tipo(fuente: str) -> str:
+    if "PRI" in fuente:
+        return "PRI"
+    if "AI" in fuente or "ingesta segura" in fuente:
+        return "AI"
+    return "otro"
+
+
 def default_constraints(p: Profile, path: Path = DEFAULT_PATH) -> list[Constraint]:
     data = _load(path)
     e = energy_kcal(p, path)
@@ -72,6 +82,7 @@ def default_constraints(p: Profile, path: Path = DEFAULT_PATH) -> list[Constrain
             key=key, label=n.label, unit="% E" if kind == "pct_energia" else n.unit,
             min=_resolve(s.get("min"), p), max=_resolve(s.get("max"), p), active=s.get("active", True),
             kind=kind, kcal_por_g=s.get("kcal_por_g"), fuente=s.get("fuente", ""),
+            tipo=_tipo(s.get("fuente", "")), blando=s.get("blando", False),
         ))
     return cap_constraints() + out  # los topes arriba: en el gráfico van antes que los nutrientes
 
