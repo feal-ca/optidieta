@@ -1,8 +1,8 @@
 # Handoff: Optidieta
 
-Estado a 2026-11-30. Repo en `~/optidieta`, rama `poc` (sale de `main`), con remoto privado en GitHub (`feal-ca/optidieta`). 192 tests en verde (`uv run pytest`); ruff y mypy limpios.
+Estado a 2026-11-30. Repo en `~/optidieta`, rama `poc` (sale de `main`), con remoto privado en GitHub (`feal-ca/optidieta`). 264 tests en verde (`uv run pytest`); ruff y mypy limpios.
 
-**Rumbo nuevo (2026-11-30):** el proyecto pasa a prueba de concepto académica: menú semanal con recetas, lista de la compra en envases y resumen nutricional para enseñar a un dietista. Diseño: `docs/superpowers/specs/2026-11-30-optidieta-poc-design.md`. Planes: `docs/superpowers/plans/`. Hecho: la capa de datos (abajo). Siguiente: el recetario.
+**Rumbo nuevo (2026-11-30):** el proyecto pasa a prueba de concepto académica: menú semanal con recetas, lista de la compra en envases y resumen nutricional para enseñar a un dietista. Diseño: `docs/superpowers/specs/2026-11-30-optidieta-poc-design.md`. Planes: `docs/superpowers/plans/`. Hecho: la capa de datos y el recetario (rama `recetario`; abajo). Siguiente: el modelo semanal.
 
 El trabajo del 2026-11-23 está en commits separados por tema. El 2026-11-24 se hizo una auditoría: escritura atómica en las cachés (`fsutil.write_atomic`), `load_state` acota los valores a los rangos de los widgets, la tabla del catálogo cambia de clave al filtrar, y ruff y mypy en el grupo dev.
 
@@ -119,6 +119,35 @@ Auditoría: `scripts/auditar_catalogo.py --n 100 --seed 0` deja `data/auditoria/
 
 `probar_dietas.py` tras la capa de datos: omnívora 1,79 €/día, vegetariana 1,80, vegana no factible por vitamina D (antes 1,84 / 1,83; bajan por los productos nuevos).
 
+## Recetario (2026-11-30)
+
+`optidieta recetas` construye el recetario que usará el modelo semanal. Cada receta queda en gramos por ración de alimentos genéricos de `data/alimentos.csv`, con el papel de cada ingrediente (núcleo, ajustable, opcional o sustituible), tiempos, días en nevera, franjas, tipo de plato, dietas y meses de temporada. El código está en el paquete `optidieta.recetas` y el plan en `docs/superpowers/plans/2026-11-30-recetario.md`.
+
+Proceso:
+
+1. Fuentes (`fuentes.py`): 108 recetas de Canal Salut, unas 238 de los recetarios PDF que enlaza la ASPCAT (troceados con `claude -p`) y 9.486 españolas de RecetasDeLaAbuela. El *Receptari de llegums* está detrás de un reto anti-bots y no se descarga; se puede dejar a mano en `data/raw/recetas/recetarios/legumbres.pdf`.
+2. Preselección: entran todas las de la ASPCAT, todos los desayunos y meriendas y las `--n` mejor valoradas de la Abuela que pasan los filtros (≤90 min, ≤15 ingredientes, postres sencillos, sin duplicados).
+3. Normalización (`normalizar.py`): `claude -p` con Haiku y esquema JSON, con caché por receta en `data/raw/recetas/norm/`. Lo fijo (alimentos, 756 medidas caseras de la UCM, grupos de equivalentes y reglas) va en el prompt de sistema. Si falta un alimento, el modelo lo nombra en lugar de inventarlo.
+4. Tipo de plato (`clasificar.py`): se toma de la fuente cuando lo dice; si no, lo clasifica Haiku en lotes de 50.
+5. Validación (`modelo.py`) y compilación (`recetario.py`): energía y gramos por ración según el tipo de plato, rangos y tiempos. Un opcional o un ingrediente de ≤3 g que falta se omite y queda en la columna `omitidos`. Las dietas y la temporada se derivan de los ingredientes (`derivar.py`).
+
+Tablas revisables: `config/equivalentes.toml`; `config/temporada.toml`, con dos niveles (amplia y estricta) sacados del calendario del MAPA; `config/alias_alimentos.toml`, el nombre para recetas de los alimentos que cubren otro estado (la espinaca fresca usa el dato de la congelada); y `data/medidas_caseras.csv`, revisada fila a fila contra el PDF de la UCM.
+
+Resultado: de 1.872 preseleccionadas salen 978 válidas, 842 en revisión y 52 que no son receta. Las 40 celdas de cobertura (5 dietas × 4 estaciones × comida o cena y desayuno o merienda, con temporada estricta) pasan los mínimos de la spec, 40 y 10. El coste equivalente acumulado es de 4,42 $, pagado con la suscripción y no por API.
+
+Salidas, que no se publican (están en `.gitignore`): `data/recetario.parquet`, `data/recetario_ingredientes.parquet` y, en `data/revision_recetas/`, `cola.csv` con los motivos, `faltan.csv` con los alimentos que faltan por número de recetas, `muestra.html` y `muestra.csv`.
+
+Camino A, decidido con el usuario: el catálogo se amplió con lo que pedían las recetas (salsas, charcutería, vino para cocinar, cacao soluble, tofu, nata, carne picada y hojaldre), y los emparejamientos aproximados pasaron al alimento exacto (dorada, rape, langostino, cilantro, menta, rúcula). Hay 1.771 productos, 1.181 incluidos, y `alimentos.csv` pasa de 208 a 237 alimentos.
+
+El usuario decidió en esta etapa, y ya está en la spec, que comida y cena son un plato único o un primero y un segundo, con postre y pan opcionales; que el reparto de energía por franjas es blando (±10 puntos); y que la temporada se elige en la app (ignorar, amplia o estricta, por defecto estricta). Las fuentes globales (MyPlate, Food.com) quedan aparcadas.
+
+Pendiente del recetario:
+- Revisar la muestra en `data/revision_recetas/muestra.html`, anotar `correcto` y `nota` en `muestra.csv` y sacar la tasa de error con `optidieta recetas --resumen`.
+- La cola sigue en torno al 46 %. Casi todo es una cola larga de alimentos sin dato en BEDCA o poco frecuentes (queso crema, caldo de pollo líquido, chocolate negro, leche condensada, leche de coco). Otra ronda del camino A la bajaría, aunque la cobertura ya no lo necesita.
+- Haiku a veces deja como alimento que falta uno que sí está en la lista (el chorizo, en 12 recetas).
+- Los productos nuevos no tienen leída la foto de su etiqueta: falta `optidieta etiquetas`.
+- Los umbrales de energía por tipo de plato están puestos a ojo (`KCAL_TIPO` en `modelo.py`).
+
 ## Pendiente
 
 - `build` lista 6 emparejamientos a revisar (alcachofas, dos bebidas de almendra, queso fresco 0 %, 26775, 61288) y descarta 10 etiquetas cuyas kcal no cuadran.
@@ -127,7 +156,7 @@ Auditoría: `scripts/auditar_catalogo.py --n 100 --seed 0` deja `data/auditoria/
 - Menores: un nutriente puede quedar justo bajo el mínimo al quitar porciones de menos de 1 g; un precio 0 tecleado se ignora sin avisar; la comparación con la solución anterior desaparece en la siguiente interacción.
 
 Siguientes pasos probables:
-1. Menú o recetas semanales a partir de `solve()` (función pura; ver `scripts/probar_dietas.py`).
+1. El modelo semanal (spec, apartado 3) sobre `data/recetario.parquet` y el catálogo: comidas de plato único o primero y segundo, envases, presupuesto, grupos AESAN y reparto blando de energía por franjas.
 2. "Alimentos que quiero": el contrario de los vetos, con gramos mínimos. Se propuso y el usuario no lo ha pedido aún.
 3. Variedad: mínimo de alimentos o máximo por grupo.
 4. Otros supermercados: una fuente que produzca `MercaProduct` (o un tipo común) y reglas propias.
@@ -135,12 +164,13 @@ Siguientes pasos probables:
 ## Verificación
 
 ```
-uv run pytest                              # 132 passed
+uv run pytest                              # 264 passed
 uv run ruff check . && uv run mypy         # sin errores
-uv run python scripts/probar_dietas.py     # omnívora 1,84 · vegetariana 1,83 · vegana no factible
+uv run python scripts/probar_dietas.py     # omnívora 1,79 · vegetariana 1,80 · vegana no factible
 uv run python scripts/revisar_mapping.py   # "sin regla: 0"
 uv run optidieta etiquetas                 # solo lee las que falten
 uv run optidieta build                     # informe de incluidos, etiquetas, descartes y emparejamientos a revisar
+uv run optidieta recetas --n 1500          # recetario y cobertura (con la caché, solo normaliza lo nuevo)
 ```
 
 Para la interfaz, arrancar en otro puerto (`--server.port 8599`), copiar antes `data/estado.json` y comprobar después que no ha cambiado.
