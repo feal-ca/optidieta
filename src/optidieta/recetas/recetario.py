@@ -1,0 +1,121 @@
+"""Recetario compilado (recetas válidas + sus ingredientes), cola de revisión, cobertura y muestra de revisión."""
+
+import html as _html
+from collections.abc import Mapping
+
+import pandas as pd
+
+from optidieta.alimentos import Alimento
+from optidieta.recetas.derivar import dietas, temporada
+from optidieta.recetas.fuentes import RecetaBruta
+from optidieta.recetas.modelo import Receta, es_principal, problemas
+from optidieta.textutil import norm
+
+ESTACIONES = {"invierno": {12, 1, 2}, "primavera": {3, 4, 5}, "verano": {6, 7, 8}, "otono": {9, 10, 11}}
+DIETAS_COBERTURA = ("omnivora", "vegetariana", "vegana", "sin_gluten", "sin_lactosa")
+MINIMOS = {"comida_cena": 40, "desayuno_merienda": 10}
+COLS_ING = ["receta_id", "orden", "texto", "alimento_id", "g_racion", "g_min", "g_max", "papel", "grupo_equiv",
+            "g_estimado"]
+
+
+def compilar(recetas: list[Receta], alimentos: Mapping[int, Alimento], kcal_100g: Mapping[int, float],
+             temporada_amplia: Mapping[int, frozenset[int]], temporada_estricta: Mapping[int, frozenset[int]],
+             equivalentes: Mapping[str, frozenset[int]] | None = None,
+             ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """(recetas, ingredientes, revisión). Una receta con algún problema va solo a revisión."""
+    filas, ings, rev = [], [], []
+    for r in recetas:
+        ps = problemas(r, alimentos, kcal_100g, equivalentes)
+        if ps:
+            rev.append({"receta_id": r.id, "nombre": r.nombre, "url": r.url, "problemas": "; ".join(ps),
+                        "faltan": ", ".join(i.falta for i in r.ingredientes if i.falta)})
+            continue
+        filas.append({
+            "id": r.id, "nombre": r.nombre, "fuente": r.fuente, "url": r.url, "adaptada_de": r.adaptada_de,
+            "raciones": r.raciones, "raciones_estimadas": r.raciones_estimadas, "activo_min": r.activo_min,
+            "total_min": r.total_min, "tiempo_estimado": r.tiempo_estimado, "nevera_dias": r.nevera_dias,
+            "congelable": r.congelable, "franjas": sorted(r.franjas), "dietas": sorted(dietas(r, alimentos)),
+            "meses_amplia": sorted(temporada(r, temporada_amplia)),
+            "meses_estricta": sorted(temporada(r, temporada_estricta)),
+            "kcal_racion": round(sum(i.g_racion * kcal_100g.get(i.alimento_id, 0.0) / 100 for i in r.ingredientes),
+                                 1),
+            "g_racion": round(sum(i.g_racion for i in r.ingredientes), 1)})
+        for k, i in enumerate(r.ingredientes):
+            ings.append({"receta_id": r.id, "orden": k, "texto": i.texto, "alimento_id": i.alimento_id,
+                         "g_racion": i.g_racion, "g_min": i.g_min, "g_max": i.g_max, "papel": i.papel,
+                         "grupo_equiv": i.grupo_equiv, "g_estimado": i.g_estimado})
+    return (pd.DataFrame(filas), pd.DataFrame(ings, columns=COLS_ING),
+            pd.DataFrame(rev, columns=["receta_id", "nombre", "url", "problemas", "faltan"]))
+
+
+def alimentos_que_faltan(revision: pd.DataFrame) -> pd.DataFrame:
+    """Alimentos que no están en alimentos.csv, con cuántas recetas de la cola los piden (de más a menos)."""
+    cuenta: dict[str, set[str]] = {}
+    for rid, faltan in zip(revision["receta_id"], revision["faltan"], strict=True):
+        for f in (x.strip() for x in str(faltan).split(",")):
+            if f:
+                cuenta.setdefault(norm(f), set()).add(rid)
+    out = pd.DataFrame([{"alimento": k, "recetas": len(v)} for k, v in cuenta.items()], columns=["alimento", "recetas"])
+    return out.sort_values(["recetas", "alimento"], ascending=[False, True]).reset_index(drop=True)
+
+
+def cobertura(recetas: pd.DataFrame) -> pd.DataFrame:
+    """Recetas válidas por dieta × estación (temporada estricta) × tipo, con `ok` según los mínimos de la spec."""
+    filas = []
+    for dieta in DIETAS_COBERTURA:
+        for est, meses in ESTACIONES.items():
+            for tipo, minimo in MINIMOS.items():
+                n = 0
+                for r in recetas.itertuples():
+                    principal = es_principal(frozenset(r.franjas))
+                    if (tipo == "comida_cena") != principal:
+                        continue
+                    if dieta != "omnivora" and dieta not in set(r.dietas):
+                        continue
+                    if meses & set(r.meses_estricta):
+                        n += 1
+                filas.append({"dieta": dieta, "estacion": est, "tipo": tipo, "recetas": n, "minimo": minimo,
+                              "ok": n >= minimo})
+    return pd.DataFrame(filas)
+
+
+def muestra(recetas: pd.DataFrame, ingredientes: pd.DataFrame, originales: Mapping[str, RecetaBruta], n: int,
+            seed: int, alimentos: Mapping[int, Alimento] | None = None) -> tuple[pd.DataFrame, str]:
+    """N recetas válidas al azar: CSV para anotar (`correcto`, `nota`) y HTML con original y normalizada."""
+    m = recetas.sample(n=min(n, len(recetas)), random_state=seed)
+    csv = pd.DataFrame({"id": m["id"], "nombre": m["nombre"], "url": m["url"], "correcto": "", "nota": ""})
+    secciones = []
+    for r in m.itertuples():
+        o = originales.get(r.id)
+        izq = ("<p><em>original no disponible</em></p>" if o is None else
+               f"<h3>{_e(o.nombre)}</h3><p>{o.raciones or '¿?'} raciones · {o.duracion_min or '¿?'} min</p>"
+               + _lista("ul", o.ingredientes) + _lista("ol", o.pasos))
+        filas_ing = []
+        for i in ingredientes[ingredientes.receta_id == r.id].sort_values("orden").itertuples():
+            nombre = alimentos[i.alimento_id].bedca_nombre if alimentos and i.alimento_id in alimentos else ""
+            filas_ing.append(f"<tr><td>{_e(i.texto)}</td><td>{i.alimento_id} {_e(nombre)}</td>"
+                             f"<td>{i.g_racion:g}{' ≈' if i.g_estimado else ''}</td><td>{i.g_min:g}–{i.g_max:g}</td>"
+                             f"<td>{i.papel} {_e(i.grupo_equiv)}</td></tr>")
+        der = (f"<h3>{_e(r.nombre)}</h3><p>{r.raciones} raciones{' (estimadas)' if r.raciones_estimadas else ''} · "
+               f"{r.activo_min}/{r.total_min} min{' (estimado)' if r.tiempo_estimado else ''} · nevera "
+               f"{r.nevera_dias} d · {'congelable' if r.congelable else 'no congelable'} · "
+               f"{', '.join(r.franjas)} · {', '.join(r.dietas) or 'omnívora'} · {r.kcal_racion:g} kcal/ración</p>"
+               "<table><tr><th>ingrediente</th><th>alimento</th><th>g/ración</th><th>rango</th><th>papel</th></tr>"
+               + "".join(filas_ing) + "</table>")
+        secciones.append(f'<section><h2><a href="{_e(r.url)}">{_e(r.id)}</a></h2>'
+                         f'<div class="par"><div>{izq}</div><div>{der}</div></div></section>')
+    html = ("<!doctype html><meta charset='utf-8'><title>Muestra del recetario</title><style>"
+            "body{font-family:system-ui;margin:16px;max-width:1300px}.par{display:grid;"
+            "grid-template-columns:1fr 1fr;gap:24px}table{border-collapse:collapse;font-size:14px}"
+            "td,th{border-bottom:1px solid #ddd;padding:2px 6px;text-align:left}section{border-top:2px solid #333;"
+            "margin-top:24px}</style><h1>Muestra del recetario</h1><p>≈ = gramos estimados por el modelo. "
+            "Anota <code>correcto</code> (sí/no) y <code>nota</code> en muestra.csv.</p>" + "".join(secciones))
+    return csv.reset_index(drop=True), html
+
+
+def _e(s) -> str:
+    return _html.escape(str(s))
+
+
+def _lista(tag: str, items) -> str:
+    return f"<{tag}>" + "".join(f"<li>{_e(x)}</li>" for x in items) + f"</{tag}>"

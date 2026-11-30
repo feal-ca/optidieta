@@ -1,4 +1,4 @@
-"""optidieta fetch | propose | etiquetas | build | census"""
+"""optidieta fetch | propose | etiquetas | build | census | recetas"""
 
 import argparse
 import collections
@@ -32,6 +32,10 @@ def paths() -> dict[str, Path]:
         "bedca_frame": d / "raw" / "bedca.parquet", "usda": d / "raw" / "usda", "alimentos": d / "alimentos.csv",
         "mapping": d / "mapping.csv", "catalog": d / "catalog.parquet",
         "subcats": ROOT / "config" / "subcategorias.toml", "conservacion": ROOT / "config" / "conservacion.toml",
+        "recetas_raw": d / "raw" / "recetas", "recetario": d / "recetario.parquet",
+        "recetario_ing": d / "recetario_ingredientes.parquet", "revision_recetas": d / "revision_recetas",
+        "medidas": d / "medidas_caseras.csv", "equivalentes": ROOT / "config" / "equivalentes.toml",
+        "temporada": ROOT / "config" / "temporada.toml",
     }
 
 
@@ -200,6 +204,104 @@ def cmd_census(args) -> None:
         print(f"{n:5d}  {name}")
 
 
+def kcal_bedca(frame: pd.DataFrame) -> dict[int, float]:
+    e = frame.set_index("bedca_id")["n_energia_kcal"].dropna()
+    return {int(k): float(v) for k, v in e.items()}
+
+
+def fuentes_recetas(p, session=None) -> list:
+    from optidieta.recetas import fuentes
+    raw = p["recetas_raw"]
+    print("Canal Salut…", flush=True)
+    rs = fuentes.fetch_canal_salut(raw / "canalsalut", session=session)
+    print(f"  {len(rs)} recetas\nRecetarios PDF…", flush=True)
+    rec = fuentes.fetch_recetarios(raw / "recetarios", session=session)
+    print(f"  {len(rec)} recetas\nRecetasDeLaAbuela…", flush=True)
+    ab = fuentes.load_abuela(fuentes.fetch_abuela(raw, session=session))
+    print(f"  {len(ab)} recetas de España", flush=True)
+    return rs + rec + ab
+
+
+def cmd_recetas(args) -> None:
+    """Recetario normalizado con Claude (suscripción, vía `claude -p`): fuentes, normalización, validación."""
+    from optidieta.auditoria import puede_sobrescribir, resumen
+    from optidieta.recetas import recetario as rc
+    from optidieta.recetas.normalizar import cache_path, normalizar
+    from optidieta.recetas.tablas import load_equivalentes, load_medidas, load_temporada
+
+    p = paths()
+    rev_dir = p["revision_recetas"]
+    if args.resumen:
+        r = resumen(pd.read_csv(rev_dir / "muestra.csv", sep=";", dtype=str, keep_default_na=False))
+        print(f"Revisadas {r['revisados']}, con error {r['errores']}: tasa de error {r['tasa_error']:.1%}")
+        return
+    alimentos = load_alimentos(p["alimentos"])
+    s = requests.Session()
+    brutas = fuentes_recetas(p, s)
+    if args.muestra:
+        rec, ing = pd.read_parquet(p["recetario"]), pd.read_parquet(p["recetario_ing"])
+        csv_path = rev_dir / "muestra.csv"
+        if not puede_sobrescribir(csv_path):
+            raise SystemExit(f"{csv_path} ya tiene revisiones; muévelo antes de sacar otra muestra")
+        csv, html = rc.muestra(rec, ing, {b.id: b for b in brutas}, args.muestra, args.seed, alimentos)
+        rev_dir.mkdir(parents=True, exist_ok=True)
+        csv.to_csv(csv_path, sep=";", index=False)
+        (rev_dir / "muestra.html").write_text(html, encoding="utf-8")
+        print(f"→ {csv_path} y muestra.html ({len(csv)} recetas)")
+        return
+
+    from optidieta.recetas.fuentes import preseleccionar
+    eq = load_equivalentes(p["equivalentes"], alimentos)
+    medidas = load_medidas(p["medidas"])
+    todo = preseleccionar(brutas, args.n)
+    if args.limit:
+        todo = todo[:args.limit]
+    norm_dir = p["recetas_raw"] / "norm"
+    nuevas = sum(not cache_path(norm_dir, b.id).exists() for b in todo)
+    print(f"Normalizando {len(todo)} recetas ({nuevas} nuevas) con {args.workers} en paralelo…", flush=True)
+
+    def one(b):
+        return normalizar(b, alimentos, medidas, eq, norm_dir, model=args.model)
+
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    recetas, no_receta, fallos = [], 0, 0
+    with ThreadPoolExecutor(args.workers) as ex:
+        futs = {ex.submit(one, b): b for b in todo}
+        for k, fut in enumerate(as_completed(futs), 1):
+            try:
+                r = fut.result()
+            except Exception as e:  # un fallo no para el resto; se reintenta en la próxima ejecución
+                fallos += 1
+                print(f"  fallo en {futs[fut].id}: {e}", flush=True)
+                continue
+            if r is None:
+                no_receta += 1
+            else:
+                recetas.append(r)
+            if k % 25 == 0:
+                print(f"  {k}/{len(todo)}", flush=True)
+    coste = sum(json.loads(cache_path(norm_dir, b.id).read_text(encoding="utf-8")).get("coste_usd") or 0
+                for b in todo if cache_path(norm_dir, b.id).exists())
+    rec, ing, rev = rc.compilar(sorted(recetas, key=lambda r: r.id), alimentos,
+                                kcal_bedca(pd.read_parquet(p["bedca_frame"])),
+                                load_temporada(p["temporada"], "amplia"), load_temporada(p["temporada"], "estricta"),
+                                eq)
+    rec.to_parquet(p["recetario"])
+    ing.to_parquet(p["recetario_ing"])
+    rev_dir.mkdir(parents=True, exist_ok=True)
+    rev.to_csv(rev_dir / "cola.csv", sep=";", index=False)
+    faltan = rc.alimentos_que_faltan(rev)
+    faltan.to_csv(rev_dir / "faltan.csv", sep=";", index=False)
+    cob = rc.cobertura(rec)
+    print(cob.pivot_table(index=["dieta", "tipo"], columns="estacion", values="recetas").to_string())
+    print(f"Celdas bajo el mínimo: {int((~cob.ok).sum())} de {len(cob)}")
+    if len(faltan):
+        print("Alimentos que faltan (recetas): " + ", ".join(f"{a} ({n})" for a, n in faltan.head(15).values))
+    print(f"Válidas: {len(rec)} · en revisión: {len(rev)} · no son receta: {no_receta} · fallos: {fallos} · "
+          f"coste equivalente: {coste:.2f} $")
+    print(f"→ {p['recetario']}, {p['recetario_ing']}, {rev_dir}/cola.csv, {rev_dir}/faltan.csv")
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="optidieta")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -217,6 +319,15 @@ def main(argv=None) -> None:
     e.set_defaults(fn=cmd_etiquetas)
     sub.add_parser("build", help="construye data/catalog.parquet").set_defaults(fn=cmd_build)
     sub.add_parser("census", help="componentes BEDCA sin mapear").set_defaults(fn=cmd_census)
+    r = sub.add_parser("recetas", help="recetario normalizado con Claude (suscripción)")
+    r.add_argument("--n", type=int, default=1500, help="recetas preseleccionadas (las de la ASPCAT van todas)")
+    r.add_argument("--workers", type=int, default=4)
+    r.add_argument("--limit", type=int, default=0, help="como mucho N recetas (0 = todas)")
+    r.add_argument("--model", default="haiku")
+    r.add_argument("--muestra", type=int, default=0, help="saca N recetas válidas al azar para revisar a mano")
+    r.add_argument("--seed", type=int, default=0)
+    r.add_argument("--resumen", action="store_true", help="tasa de error de la muestra revisada")
+    r.set_defaults(fn=cmd_recetas)
     args = ap.parse_args(argv)
     args.fn(args)
 
