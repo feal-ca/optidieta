@@ -1,7 +1,7 @@
 import pytest
 
 from helpers import product
-from optidieta.pricing import price_per_100g
+from optidieta.pricing import package_grams, price_per_100g
 
 
 def test_price_kg():
@@ -44,3 +44,37 @@ def test_price_eggs_dozen_and_ten():
     dc = product(nombre="Huevos grandes L", precio_ref=3.05, formato_ref="dc", precio_envase=3.05)
     assert price_per_100g(dz, 1.0, None, None) == pytest.approx(2.625 / (12 * 0.6))
     assert price_per_100g(dc, 1.0, None, None) == pytest.approx(3.05 / (10 * 0.6))
+
+
+def test_package_grams_escurrido():
+    p = product(envase_cantidad=0.57, envase_formato="kg", peso_escurrido_kg=0.4)
+    assert package_grams(p, None, None) == pytest.approx(400.0)
+
+
+def test_package_grams_kg():
+    assert package_grams(product(envase_cantidad=0.25, envase_formato="kg"), None, None) == pytest.approx(250.0)
+
+
+def test_package_grams_aceite():
+    p = product(nombre="Aceite de oliva 0,4º Hacendado", envase_cantidad=5.0, envase_formato="l", formato_ref="L")
+    assert package_grams(p, None, None) == pytest.approx(4600.0)
+
+
+def test_package_grams_leche():
+    p = product(nombre="Leche semidesnatada Hacendado", envase_cantidad=6.0, envase_formato="l", formato_ref="L")
+    assert package_grams(p, None, None) == pytest.approx(6000.0)
+
+
+def test_package_grams_huevos():
+    p = product(nombre="Huevos super grandes XL", envase_cantidad=12.0, envase_formato="ud", formato_ref="dc")
+    assert package_grams(p, None, None) == pytest.approx(720.0)
+
+
+def test_package_grams_ud_con_peso():
+    p = product(nombre="Lechuga Iceberg", envase_cantidad=1.0, envase_formato="ud", formato_ref="ud")
+    assert package_grams(p, 500.0, None) == pytest.approx(500.0)
+
+
+def test_package_grams_ud_sin_peso():
+    p = product(nombre="Lechuga Iceberg", envase_cantidad=1.0, envase_formato="ud", formato_ref="ud")
+    assert package_grams(p, None, None) is None

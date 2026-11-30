@@ -69,6 +69,14 @@ def test_parse_product():
     assert p.peso_variable is False
 
 
+def test_parse_product_envase():
+    p = parse_product(_listing(), PROD, "Arroz, legumbres y pasta", "Pasta y fideos", 120)
+    assert p.envase_cantidad == 0.5
+    assert p.envase_formato == "kg"
+    assert p.envase_aprox is False
+    assert p.peso_escurrido_kg is None
+
+
 def test_only_included_subcategories(tmp_path):
     s = FakeSession()
     prods = fetch_all(tmp_path, include={120}, session=s, delay=0)

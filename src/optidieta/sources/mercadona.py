@@ -33,11 +33,23 @@ class MercaProduct:
     alergenos: str
     url: str
     marca: str = ""
+    envase_cantidad: float | None = None  # unit_size: kg, litros o unidades según envase_formato
+    envase_formato: str | None = None  # size_format: "kg", "l" o "ud"
+    envase_unidades: int | None = None  # total_units (latas, briks…) cuando el envase es un pack
+    peso_escurrido_kg: float | None = None  # drained_weight del envase completo
+    envase_aprox: bool = False  # approx_size: peso variable, el tamaño es orientativo
 
 
 def load_included(path: Path) -> set[int]:
     with open(path, "rb") as f:
         return {int(i) for i in tomllib.load(f).get("include", [])}
+
+
+def _i(v) -> int | None:
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
 
 
 def _f(v) -> float | None:
@@ -66,6 +78,11 @@ def parse_product(listing: dict, detail: dict, categoria: str, subcategoria: str
         alergenos=strip_html(ni.get("allergens") or ""),
         url=detail.get("share_url") or listing.get("share_url") or f"https://tienda.mercadona.es/product/{pid}",
         marca=detail.get("brand") or "",
+        envase_cantidad=_f(pi.get("unit_size")),
+        envase_formato=pi.get("size_format") or None,
+        envase_unidades=_i(pi.get("total_units")),
+        peso_escurrido_kg=_f(pi.get("drained_weight")),
+        envase_aprox=bool(pi.get("approx_size")),
     )
 
 
@@ -137,6 +154,8 @@ def fetch_all(cache_dir: Path, include: set[int], session=None, delay: float = 1
                     p.precio_envase = _f(lp.get("unit_price")) or p.precio_envase
                     p.precio_ref = _f(lp.get("reference_price")) or p.precio_ref
                     p.formato_ref = lp.get("reference_format") or p.formato_ref
+                    p.envase_cantidad = _f(lp.get("unit_size")) or p.envase_cantidad
+                    p.envase_unidades = _i(lp.get("total_units")) or p.envase_unidades
                     out.append(p)
                     if progress:
                         progress(p)
