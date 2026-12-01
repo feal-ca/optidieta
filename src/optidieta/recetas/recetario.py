@@ -2,12 +2,13 @@
 
 import dataclasses
 import html as _html
+import json
 from collections.abc import Mapping
 
 import pandas as pd
 
 from optidieta.alimentos import Alimento
-from optidieta.recetas.derivar import dietas, temporada
+from optidieta.recetas.derivar import dietas, opcionales_a_quitar, temporada
 from optidieta.recetas.fuentes import RecetaBruta
 from optidieta.recetas.modelo import Receta, es_principal, problemas
 from optidieta.textutil import norm
@@ -28,7 +29,10 @@ def compilar(recetas: list[Receta], alimentos: Mapping[int, Alimento], kcal_100g
     filas, ings, rev = [], [], []
     for r in recetas:
         ps = problemas(r, alimentos, kcal_100g, equivalentes)
-        omitidos = [i.falta for i in r.ingredientes if i.falta]  # si la receta es válida, solo quedan opcionales
+        # si la receta es válida, lo que falta son opcionales o ingredientes menores: se omiten de la tabla de
+        # ingredientes, pero las dietas y la temporada se calculan con la receta completa
+        omitidos = [i.falta for i in r.ingredientes if i.falta]
+        completa = r
         r = dataclasses.replace(r, ingredientes=tuple(i for i in r.ingredientes if not i.falta)) if not ps else r
         if ps:
             rev.append({"receta_id": r.id, "nombre": r.nombre, "url": r.url, "problemas": "; ".join(ps),
@@ -39,12 +43,13 @@ def compilar(recetas: list[Receta], alimentos: Mapping[int, Alimento], kcal_100g
             "raciones": r.raciones, "raciones_estimadas": r.raciones_estimadas, "activo_min": r.activo_min,
             "total_min": r.total_min, "tiempo_estimado": r.tiempo_estimado, "nevera_dias": r.nevera_dias,
             "congelable": r.congelable, "tipo_plato": r.tipo_plato,
-            "franjas": sorted(r.franjas), "dietas": sorted(dietas(r, alimentos)),
-            # con ingredientes omitidos (no están en el catálogo) nadie ha comprobado sus alérgenos ni su origen:
-            # el modelo semanal no las usa para restricciones estrictas (celíacos, alergias, vegana)
-            "dietas_sin_comprobar": sorted(dietas(r, alimentos)) if omitidos else [],
-            "meses_amplia": sorted(temporada(r, temporada_amplia)),
-            "meses_estricta": sorted(temporada(r, temporada_estricta)),
+            "franjas": sorted(r.franjas), "dietas": sorted(dietas(completa, alimentos)),
+            # con ingredientes omitidos (no están en el catálogo) solo se ha juzgado su nombre: el modelo semanal
+            # no las usa para restricciones estrictas (celíacos, alergias, vegana)
+            "dietas_sin_comprobar": sorted(dietas(completa, alimentos)) if omitidos else [],
+            "quitar_para": json.dumps(opcionales_a_quitar(completa, alimentos), ensure_ascii=False),
+            "meses_amplia": sorted(temporada(completa, temporada_amplia)),
+            "meses_estricta": sorted(temporada(completa, temporada_estricta)),
             "kcal_racion": round(sum(i.g_racion * kcal_100g.get(i.alimento_id, 0.0) / 100 for i in r.ingredientes),
                                  1),
             "g_racion": round(sum(i.g_racion for i in r.ingredientes), 1), "omitidos": ", ".join(omitidos)})

@@ -1,4 +1,5 @@
 import dataclasses
+import json
 
 import pandas as pd
 
@@ -189,3 +190,43 @@ def test_cobertura_estricta_solo_cuenta_dietas_comprobadas():
     assert c.loc[("vegana", "invierno", "comida_cena"), "recetas"] == 0
     assert c.loc[("sin_lactosa", "invierno", "comida_cena"), "recetas"] == 40  # adaptable: cuentan las dos
     assert c.loc[("omnivora", "invierno", "comida_cena"), "recetas"] == 40
+
+
+# ---- revisión final: dietas con omitidos y opcionales, a través de compilar ----
+
+def _dietas_y_quitar(*extra):
+    rec, _, rev = comp([lentejas(ingredientes=(*lentejas().ingredientes, *extra))])
+    assert rev.empty, rev.problemas.tolist()
+    fila = rec.iloc[0]
+    return set(fila.dietas), json.loads(fila.quitar_para)
+
+
+def test_omitido_menor_de_origen_animal_quita_la_dieta():  # gelatina de 2 g en el núcleo
+    d, _ = _dietas_y_quitar(ing(0, 2, "nucleo", falta="gelatina sin sabor", lo=1.8, hi=2.2))
+    assert "vegana" not in d and "vegetariana" not in d and "sin_gluten" in d
+
+
+def test_omitido_menor_con_gluten_o_lactosa():
+    d, _ = _dietas_y_quitar(ing(0, 2, "nucleo", falta="cerveza", lo=1.8, hi=2.2))
+    assert "sin_gluten" not in d and "vegana" in d
+    d, _ = _dietas_y_quitar(ing(0, 2.5, "nucleo", falta="queso untable", lo=2.2, hi=2.8))
+    assert "sin_lactosa" not in d and "vegana" not in d and "vegetariana" in d
+
+
+def test_opcionales_que_hay_que_quitar_por_dieta():
+    d, q = _dietas_y_quitar(ing(0, 25, "opcional", falta="morcilla", lo=0, hi=25),
+                            ing(2160, 10, "opcional", lo=0, hi=10))
+    assert {"vegana", "vegetariana", "sin_gluten"} <= d
+    assert q["vegana"] == ["morcilla"] and q["vegetariana"] == ["morcilla"]
+    assert q["sin_gluten"] == ["Pan blanco, de barra"]
+
+
+def test_regex_nombres():
+    from optidieta.recetas.derivar import _cumple_omitido
+    for n in ("morcilla", "salsa inglesa", "panceta", "surimi", "fumet de pescado", "pernil"):
+        assert not _cumple_omitido(n, "vegetariana"), n
+    for n in ("clara de huevo", "mayonesa", "alioli", "ghee", "chocolate con leche"):
+        assert not _cumple_omitido(n, "vegana") and _cumple_omitido(n, "vegetariana"), n
+    assert _cumple_omitido("leche de coco", "vegana") and _cumple_omitido("leche de coco", "sin_lactosa")
+    assert _cumple_omitido("harina de maíz", "sin_gluten") and not _cumple_omitido("pan rallado", "sin_gluten")
+    assert _cumple_omitido("caldo vegetal", "vegana") and _cumple_omitido("esencia de vainilla", "vegana")
