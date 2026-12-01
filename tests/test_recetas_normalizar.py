@@ -92,3 +92,20 @@ def test_grupo_equiv_solo_en_sustituibles(tmp_path):
 def test_sistema_usa_nombre_para_recetas():
     s = sistema(ALIMENTOS, MEDIDAS, EQ, alias={2403: "Patata (nueva o vieja)"})
     assert "2403: Patata (nueva o vieja) (tuberculo)" in s and "2403: Patata, cruda" not in s
+
+
+def test_sistema_da_porcion_comestible_y_pide_peso_comestible():
+    s = sistema(ALIMENTOS, MEDIDAS, EQ, porcion={2403: 0.81, 189: 1.0, 866: 0.01})
+    assert "2403: Patata, cruda (tuberculo) [comestible 0.81]" in s
+    assert "189: Lenteja, seca, cruda (legumbre)\n" in s  # 1.0: no se anota
+    assert "866: Sal de mar (condimento)\n" in s  # 0.01 es un error de BEDCA: no se anota
+    assert "porción comestible" in s and "sin piel, cáscara, concha, hueso ni espinas" in s
+
+
+def test_cache_se_rehace_si_cambia_el_sistema(tmp_path):
+    llamadas: list = []
+    normalizar(BRUTA, ALIMENTOS, MEDIDAS, EQ, tmp_path, run=runner(SALIDA, llamadas))
+    normalizar(BRUTA, ALIMENTOS, MEDIDAS, EQ, tmp_path, run=runner(SALIDA, llamadas))
+    assert len(llamadas) == 1
+    normalizar(BRUTA, ALIMENTOS, MEDIDAS, EQ, tmp_path, run=runner(SALIDA, llamadas), alias={189: "Lenteja seca"})
+    assert len(llamadas) == 2  # otro prompt de sistema: la caché está desfasada

@@ -5,6 +5,7 @@ ingrediente, tiempos, conservación y franjas. Lo fijo (lista de alimentos, medi
 equivalentes y reglas) va en el prompt de sistema; la receta, en el prompt. Caché por receta.
 """
 
+import hashlib
 import json
 from collections.abc import Mapping
 from pathlib import Path
@@ -24,7 +25,7 @@ def schema(alimentos: Mapping[int, Alimento], equivalentes: Mapping[str, frozens
                         "description": "id del alimento genérico de la lista; null si ninguno es razonable"},
         "falta": {"type": "string", "description": "si alimento_id es null: nombre genérico del alimento que "
                                                    "falta (p. ej. 'chorizo'); si no, ''"},
-        "g_racion": {"type": "number", "description": "gramos por ración, en crudo y en peso de compra"},
+        "g_racion": {"type": "number", "description": "gramos comestibles por ración, en crudo"},
         "papel": {"type": "string", "enum": list(PAPELES)},
         "grupo_equiv": {"type": "string", "enum": [*sorted(equivalentes), ""]},
         "g_min": {"type": ["number", "null"]}, "g_max": {"type": ["number", "null"]},
@@ -62,8 +63,11 @@ REGLAS = """Normalizas recetas para un planificador de menús semanales. Devuelv
   aceite de oliva virgen → aceite de oliva virgen extra, tomate de pera o cherry → tomate, cebolla morada o
   cebolleta → cebolla. Cambiar de estado (fresco ↔ congelado ↔ conserva ↔ seco) no es una variedad.
   El agua no es un ingrediente.
-- g_racion: gramos por ración = cantidad total / raciones, en crudo. Usa las MEDIDAS CASERAS para unidades,
-  cucharadas, puñados, etc. Si la receta no da la cantidad, estímala y pon g_estimado=true.
+- g_racion: gramos por ración = cantidad total / raciones, en crudo y en porción comestible:
+  sin piel, cáscara, concha, hueso ni espinas. Las MEDIDAS CASERAS (unidades, cucharadas, puñados…) están en
+  peso bruto: multiplica por la porción comestible que indica la LISTA DE ALIMENTOS ([comestible 0.60] = el 60 %
+  se come). Si la receta ya da el peso limpio ("200 g de pechuga sin hueso", "pulpa de melón"), no lo
+  multipliques. Si la receta no da la cantidad, estímala y pon g_estimado=true.
 - papel: nucleo (define el plato, cantidad fija), ajustable (puede variar: aceite, verduras de acompañamiento),
   opcional (se puede quitar: sal, pimienta, especias, hierbas, guarnición, lo que diga "opcional" o "al gusto"),
   sustituible (el alimento pertenece a un GRUPO DE EQUIVALENTES y la receta admite cualquiera: "pescado blanco",
@@ -78,10 +82,20 @@ REGLAS = """Normalizas recetas para un planificador de menús semanales. Devuelv
   una tostada o un yogur con fruta, desayuno y merienda."""
 
 
+PORCION_DUDOSA = 0.2  # BEDCA trae porciones absurdas (ajo 0,01, cebolla 0,009): por debajo de esto no se anotan
+
+
+def _porcion(bid: int, porcion: Mapping[int, float]) -> str:
+    p = porcion.get(bid)
+    return f" [comestible {p:.2f}]" if p is not None and PORCION_DUDOSA <= p < 0.95 else ""
+
+
 def sistema(alimentos: Mapping[int, Alimento], medidas: pd.DataFrame,
-            equivalentes: Mapping[str, frozenset[int]], alias: Mapping[int, str] | None = None) -> str:
-    alias = alias or {}
+            equivalentes: Mapping[str, frozenset[int]], alias: Mapping[int, str] | None = None,
+            porcion: Mapping[int, float] | None = None) -> str:
+    alias, porcion = alias or {}, porcion or {}
     lista = "\n".join(f"{a.bedca_id}: {alias.get(a.bedca_id, a.bedca_nombre)} ({a.grupo})"
+                      f"{_porcion(a.bedca_id, porcion)}"
                       for a in sorted(alimentos.values(), key=lambda a: a.bedca_nombre))
     med = "\n".join(f"{r.alimento} | {r.medida} | {r.gramos:g}" for r in medidas.itertuples())
     eq = "\n".join(f"{g}: {', '.join(str(i) for i in sorted(ids))}" for g, ids in sorted(equivalentes.items()))
@@ -128,18 +142,22 @@ def cache_path(cache_dir: Path, rid: str) -> Path:
 
 def normalizar(b: RecetaBruta, alimentos: Mapping[int, Alimento], medidas: pd.DataFrame,
                equivalentes: Mapping[str, frozenset[int]], cache_dir: Path, run=run_claude,
-               model: str = "haiku", alias: Mapping[int, str] | None = None) -> Receta | None:
-    """Receta normalizada, o None si el modelo dice que no es una receta cocinable."""
+               model: str = "haiku", alias: Mapping[int, str] | None = None,
+               porcion: Mapping[int, float] | None = None) -> Receta | None:
+    """Receta normalizada, o None si el modelo dice que no es una receta cocinable.
+
+    La caché guarda un hash del prompt de sistema: si cambian las reglas, los alimentos, los alias o las medidas,
+    la receta se vuelve a normalizar."""
     f = cache_path(cache_dir, b.id)
-    if f.exists():
-        d = json.loads(f.read_text(encoding="utf-8"))
-    else:
-        cmd = claude_texto_cmd(prompt(b), schema(alimentos, equivalentes), model,
-                               system=sistema(alimentos, medidas, equivalentes, alias))
-        res = run(cmd)
+    sis = sistema(alimentos, medidas, equivalentes, alias, porcion)
+    h = hashlib.sha1(sis.encode()).hexdigest()[:12]
+    d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+    if d is None or d.get("sistema") != h:
+        res = run(claude_texto_cmd(prompt(b), schema(alimentos, equivalentes), model, system=sis))
         if res.get("is_error") or "structured_output" not in res:
             raise RuntimeError(f"respuesta sin datos para {b.id}: {str(res.get('result'))[:200]}")
-        d = {"id": b.id, "modelo": model, "coste_usd": res.get("total_cost_usd"), **res["structured_output"]}
+        d = {"id": b.id, "modelo": model, "sistema": h, "coste_usd": res.get("total_cost_usd"),
+             **res["structured_output"]}
         f.parent.mkdir(parents=True, exist_ok=True)
         write_atomic(f, json.dumps(d, ensure_ascii=False))
     if not d.get("es_receta"):

@@ -254,6 +254,9 @@ def cmd_recetas(args) -> None:
     eq = load_equivalentes(p["equivalentes"], alimentos)
     medidas = load_medidas(p["medidas"])
     alias = load_alias(p["alias"], alimentos)
+    bedca_frame = pd.read_parquet(p["bedca_frame"])
+    porcion = {int(k): float(v) for k, v in zip(bedca_frame.bedca_id, bedca_frame.porcion_comestible, strict=True)
+               if pd.notna(v)}
     todo = preseleccionar(brutas, args.n)
     if args.limit:
         todo = todo[:args.limit]
@@ -262,7 +265,7 @@ def cmd_recetas(args) -> None:
     print(f"Normalizando {len(todo)} recetas ({nuevas} nuevas) con {args.workers} en paralelo…", flush=True)
 
     def one(b):
-        return normalizar(b, alimentos, medidas, eq, norm_dir, model=args.model, alias=alias)
+        return normalizar(b, alimentos, medidas, eq, norm_dir, model=args.model, alias=alias, porcion=porcion)
 
     try:
         recetas, no_receta, fallos = rc.normalizar_todas(todo, one, args.workers)
@@ -276,7 +279,7 @@ def cmd_recetas(args) -> None:
     coste = sum(json.loads(cache_path(norm_dir, b.id).read_text(encoding="utf-8")).get("coste_usd") or 0
                 for b in todo if cache_path(norm_dir, b.id).exists())
     rec, ing, rev = rc.compilar(sorted(recetas, key=lambda r: r.id), alimentos,
-                                kcal_bedca(pd.read_parquet(p["bedca_frame"])),
+                                kcal_bedca(bedca_frame),
                                 load_temporada(p["temporada"], "amplia"), load_temporada(p["temporada"], "estricta"),
                                 eq)
     rec.to_parquet(p["recetario"])

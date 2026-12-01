@@ -50,6 +50,9 @@ def compilar(recetas: list[Receta], alimentos: Mapping[int, Alimento], kcal_100g
             # no las usa para restricciones estrictas (celíacos, alergias, vegana)
             "dietas_sin_comprobar": sorted(dietas(completa, alimentos)) if omitidos else [],
             "quitar_para": json.dumps(opcionales_a_quitar(completa, alimentos), ensure_ascii=False),
+            "proteina_vegetal": any(i.papel in ("nucleo", "sustituible") and i.alimento_id in alimentos
+                                    and alimentos[i.alimento_id].grupo in ("legumbre", "fruto_seco")
+                                    for i in r.ingredientes),
             "meses_amplia": sorted(temporada(completa, temporada_amplia)),
             "meses_estricta": sorted(temporada(completa, temporada_estricta)),
             "kcal_racion": round(sum(i.g_racion * kcal_100g.get(i.alimento_id, 0.0) / 100 for i in r.ingredientes),
@@ -126,7 +129,11 @@ def cobertura(recetas: pd.DataFrame) -> pd.DataFrame:
             for tipo, minimo in MINIMOS.items():
                 n = 0
                 for r in recetas.itertuples():
-                    if _tipo_cobertura(r.tipo_plato, frozenset(r.franjas)) != tipo:
+                    celda = _tipo_cobertura(r.tipo_plato, frozenset(r.franjas))
+                    # comida vegana: dos primeros valen si uno lleva proteína (legumbre, tofu, frutos secos) (spec)
+                    if dieta == "vegana" and r.tipo_plato == "primero" and r.proteina_vegetal:
+                        celda = "comida_cena"
+                    if celda != tipo:
                         continue
                     if dieta != "omnivora" and dieta not in set(r.dietas):
                         continue

@@ -262,3 +262,15 @@ def test_cobertura_cuenta_por_tipo_de_plato():
     c = cobertura(comp(rs)[0]).set_index(["dieta", "estacion", "tipo"])
     assert c.loc[("omnivora", "verano", "comida_cena"), "recetas"] == 5  # únicos y segundos
     assert c.loc[("omnivora", "verano", "desayuno_merienda"), "recetas"] == 2  # sin los postres
+
+
+def test_cobertura_vegana_cuenta_primeros_con_proteina():
+    legumbre = [distinta(f"t:p{k}", tipo_plato="primero") for k in range(3)]  # lentejas en el núcleo
+    ensalada = [distinta(f"t:e{k}", tipo_plato="primero",
+                         ingredientes=(ing(2421, 200), ing(2403, 100), ing(2543, 10, "ajustable", lo=5, hi=15)))
+                for k in range(4)]
+    rec, _, _ = comp(legumbre + ensalada)
+    assert sorted(rec.proteina_vegetal) == [False] * 4 + [True] * 3
+    c = cobertura(rec).set_index(["dieta", "estacion", "tipo"])
+    assert c.loc[("vegana", "otono", "comida_cena"), "recetas"] == 3  # dos primeros, uno con proteína
+    assert c.loc[("omnivora", "otono", "comida_cena"), "recetas"] == 0
