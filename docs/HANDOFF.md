@@ -1,6 +1,6 @@
 # Handoff: Optidieta
 
-Estado a 2026-11-30. Repo en `~/optidieta`, rama `poc` (sale de `main`), con remoto privado en GitHub (`feal-ca/optidieta`). 264 tests en verde (`uv run pytest`); ruff y mypy limpios.
+Estado a 2026-11-30. Repo en `~/optidieta`, rama `poc` (sale de `main`), con remoto privado en GitHub (`feal-ca/optidieta`). 275 tests en verde (`uv run pytest`); ruff y mypy limpios.
 
 **Rumbo nuevo (2026-11-30):** el proyecto pasa a prueba de concepto académica: menú semanal con recetas, lista de la compra en envases y resumen nutricional para enseñar a un dietista. Diseño: `docs/superpowers/specs/2026-11-30-optidieta-poc-design.md`. Planes: `docs/superpowers/plans/`. Hecho: la capa de datos y el recetario (rama `recetario`; abajo). Siguiente: el modelo semanal.
 
@@ -133,21 +133,25 @@ Proceso:
 
 Tablas revisables: `config/equivalentes.toml`; `config/temporada.toml`, con dos niveles (amplia y estricta) sacados del calendario del MAPA; `config/alias_alimentos.toml`, el nombre para recetas de los alimentos que cubren otro estado (la espinaca fresca usa el dato de la congelada); y `data/medidas_caseras.csv`, revisada fila a fila contra el PDF de la UCM.
 
-Resultado: de 1.872 preseleccionadas salen 978 válidas, 842 en revisión y 52 que no son receta. De las 40 celdas de cobertura (5 dietas × 4 estaciones × comida o cena y desayuno o merienda, con temporada estricta), 39 pasan los mínimos de la spec, 40 y 10. En las dietas estrictas solo cuentan las recetas con la dieta comprobada: 296 válidas llevan ingredientes omitidos y sus dietas van como "sin comprobar" (columna `dietas_sin_comprobar`). La celda que falta es desayuno o merienda vegana en verano, con 6. El coste equivalente acumulado es de 4,42 $, pagado con la suscripción y no por API.
+Resultado: de 1.872 preseleccionadas salen 998 válidas, 831 en revisión y 43 que no son receta. Los gramos van en porción comestible, en crudo, como BEDCA y el catálogo; el modelo semanal pasa a peso de compra con la porción comestible de cada producto. Las recetas duplicadas entre fuentes se quitan al compilar.
+
+Cobertura (5 dietas × 4 estaciones × comida o cena y desayuno o merienda, con temporada estricta): en comida y cena cuentan los platos únicos y los segundos, y en la vegana también los primeros con proteína vegetal (dos primeros hacen una comida); en desayuno y merienda, las recetas de desayuno. En las dietas estrictas solo cuentan las recetas con la dieta comprobada: 251 válidas llevan ingredientes omitidos y sus dietas van como "sin comprobar" (`dietas_sin_comprobar`). La columna `quitar_para` dice, por dieta, qué opcionales hay que quitar. Pasan 35 de 40 celdas; no llegan la vegana de comida y cena (25 a 33 de 40) y la vegana de desayuno o merienda en verano (9 de 10). El coste equivalente acumulado es de 4,99 $, pagado con la suscripción y no por API.
 
 Salidas, que no se publican (están en `.gitignore`): `data/recetario.parquet`, `data/recetario_ingredientes.parquet` y, en `data/revision_recetas/`, `cola.csv` con los motivos, `faltan.csv` con los alimentos que faltan por número de recetas, `muestra.html` y `muestra.csv`.
 
-Camino A, decidido con el usuario: el catálogo se amplió con lo que pedían las recetas (salsas, charcutería, vino para cocinar, cacao soluble, tofu, nata, carne picada y hojaldre), y los emparejamientos aproximados pasaron al alimento exacto (dorada, rape, langostino, cilantro, menta, rúcula). Hay 1.771 productos, 1.181 incluidos, y `alimentos.csv` pasa de 208 a 237 alimentos.
+Camino A, decidido con el usuario: el catálogo se amplió con lo que pedían las recetas (salsas, charcutería, vino para cocinar, cacao soluble, tofu, nata, carne picada y hojaldre), y los emparejamientos aproximados pasaron al alimento exacto (dorada, rape, langostino, cilantro, menta, rúcula). Hay 1.771 productos, 1.172 incluidos, y `alimentos.csv` pasa de 208 a 237 alimentos.
 
 El usuario decidió en esta etapa, y ya está en la spec, que comida y cena son un plato único o un primero y un segundo, con postre y pan opcionales; que el reparto de energía por franjas es blando (±10 puntos); y que la temporada se elige en la app (ignorar, amplia o estricta, por defecto estricta). Las fuentes globales (MyPlate, Food.com) quedan aparcadas.
 
 Pendiente del recetario:
 - Revisar la muestra en `data/revision_recetas/muestra.html`, anotar `correcto` y `nota` en `muestra.csv` y sacar la tasa de error con `optidieta recetas --resumen`.
-- La cola sigue en torno al 46 %. Casi todo es una cola larga de alimentos sin dato en BEDCA o poco frecuentes (queso crema, caldo de pollo líquido, chocolate negro, leche condensada, leche de coco). Otra ronda del camino A la bajaría, aunque la cobertura ya no lo necesita.
+- La cola sigue en torno al 44 %. Casi todo es una cola larga de alimentos sin dato en BEDCA o poco frecuentes (queso crema, caldo de pollo líquido, chocolate negro, leche condensada, leche de coco). Otra ronda del camino A la bajaría, aunque la cobertura ya no lo necesita.
 - Haiku a veces deja como alimento que falta uno que sí está en la lista (el chorizo, en 12 recetas).
 - Los productos nuevos no tienen leída la foto de su etiqueta: falta `optidieta etiquetas`.
 - Los umbrales de energía por tipo de plato están puestos a ojo (`KCAL_TIPO` en `modelo.py`).
-- Desayuno o merienda vegana en verano: 6 de 10. Se arregla revisando a mano los omitidos de las veganas de verano o con una fuente de desayunos veganos (Food.com, aparcada).
+- Cobertura vegana: comida y cena con 25 a 33 de 40, desayuno o merienda en verano con 9 de 10. Opciones: priorizar en la preselección las recetas de la Abuela marcadas "Recomendada para veganos" (unas 460), revisar a mano las veganas con dietas sin comprobar, o una fuente de recetas veganas (Food.com, aparcada).
+- Menores aplazados de la revisión final (detalle en el ledger `.superpowers/sdd/2026-11-30-recetario/progress.md`, que se borra al cerrar la rama; resumidos aquí): sin rango de gramos para desayuno, postre y guarnición (zumos de 900 g de melón por ración); sin comprobación textual de estado (seco frente a conserva); rape y salchicha fresca sin energía en BEDCA, igual que el brócoli; `--muestra` pide por red las secciones de Canal Salut; con menos de 20 fallos sueltos, `recetas` sobrescribe el recetario sin esas recetas; `hoja_verde` mezcla espinaca congelada y acelga cruda.
+- Las llamadas a `claude -p` usan un límite de 300 s que no corre con el portátil suspendido: si se cierra la tapa a mitad, pueden quedar colgadas hasta un rato después de despertar.
 
 ## Pendiente
 
@@ -165,7 +169,7 @@ Siguientes pasos probables:
 ## Verificación
 
 ```
-uv run pytest                              # 264 passed
+uv run pytest                              # 275 passed
 uv run ruff check . && uv run mypy         # sin errores
 uv run python scripts/probar_dietas.py     # omnívora 1,79 · vegetariana 1,80 · vegana no factible
 uv run python scripts/revisar_mapping.py   # "sin regla: 0"
