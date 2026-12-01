@@ -133,7 +133,7 @@ Proceso:
 
 Tablas revisables: `config/equivalentes.toml`; `config/temporada.toml`, con dos niveles (amplia y estricta) sacados del calendario del MAPA; `config/alias_alimentos.toml`, el nombre para recetas de los alimentos que cubren otro estado (la espinaca fresca usa el dato de la congelada); y `data/medidas_caseras.csv`, revisada fila a fila contra el PDF de la UCM.
 
-Resultado: de 1.872 preseleccionadas salen 978 válidas, 842 en revisión y 52 que no son receta. Las 40 celdas de cobertura (5 dietas × 4 estaciones × comida o cena y desayuno o merienda, con temporada estricta) pasan los mínimos de la spec, 40 y 10. El coste equivalente acumulado es de 4,42 $, pagado con la suscripción y no por API.
+Resultado: de 1.872 preseleccionadas salen 978 válidas, 842 en revisión y 52 que no son receta. De las 40 celdas de cobertura (5 dietas × 4 estaciones × comida o cena y desayuno o merienda, con temporada estricta), 39 pasan los mínimos de la spec, 40 y 10. En las dietas estrictas solo cuentan las recetas con la dieta comprobada: 296 válidas llevan ingredientes omitidos y sus dietas van como "sin comprobar" (columna `dietas_sin_comprobar`). La celda que falta es desayuno o merienda vegana en verano, con 6. El coste equivalente acumulado es de 4,42 $, pagado con la suscripción y no por API.
 
 Salidas, que no se publican (están en `.gitignore`): `data/recetario.parquet`, `data/recetario_ingredientes.parquet` y, en `data/revision_recetas/`, `cola.csv` con los motivos, `faltan.csv` con los alimentos que faltan por número de recetas, `muestra.html` y `muestra.csv`.
 
@@ -147,6 +147,7 @@ Pendiente del recetario:
 - Haiku a veces deja como alimento que falta uno que sí está en la lista (el chorizo, en 12 recetas).
 - Los productos nuevos no tienen leída la foto de su etiqueta: falta `optidieta etiquetas`.
 - Los umbrales de energía por tipo de plato están puestos a ojo (`KCAL_TIPO` en `modelo.py`).
+- Desayuno o merienda vegana en verano: 6 de 10. Se arregla revisando a mano los omitidos de las veganas de verano o con una fuente de desayunos veganos (Food.com, aparcada).
 
 ## Pendiente
 
