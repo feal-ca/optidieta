@@ -57,7 +57,7 @@ EXCLUIR = (
 
 # Excepciones a EXCLUIR que piden las recetas (camino A del recetario, 2026-11-30).
 EXCEPCIONES = (
-    r"salsa de soja|nata (fresca )?(para cocinar|liquida|para montar)|preparado de carne picada|"
+    r"salsa de soja|nata (fresca |ligera )?(para cocinar|liquida)|preparado de carne picada|"
     r"masa (fresca )?(de )?hojaldre|limon exprimido|cacao soluble|cacao en polvo|"
     r"(fiambre|pechuga) de pavo(?!.*(marinad|adobad))|jamon cocido|\btofu\b"
 )
@@ -193,7 +193,8 @@ R: list[Regla] = [
     ((60,), r"molde", "Pan blanco, de barra", {}),
     ((59, 60), r"pan|baguette|barra|bocadillo|hogaza|chapata|panecillo|pulguita", "Pan blanco, de barra", {}),
     # ---- Lácteos y huevos ----
-    (None, r"nata (fresca )?(para cocinar|liquida|para montar)", "Nata, líquida, para cocinar, 18% de grasa", {}),
+    (None, r"nata para montar", X, {}),  # ~35 % de grasa: BEDCA solo tiene la de cocinar (18 %)
+    (None, r"nata (fresca |ligera )?(para cocinar|liquida)", "Nata, líquida, para cocinar, 18% de grasa", {}),
     (None, r"hojaldre", "Masa de hojaldre, cruda", {}),
     ((72,), r"bebida de soja", "Bebida de soja", {}),
     ((72,), r"bebida de (almendra|arroz|avena|avellana|coco)", "Bebida de soja", {"vegano": "sí"}),
@@ -260,7 +261,9 @@ R: list[Regla] = [
     ((31, 34, 149), r"pulpo", "Pulpo", {}),
     ((32,), r"mejillon", "Mejillón", {"porcion_comestible": 0.35}),
     ((32,), r"almeja|chirla|berberecho|coquina|navaja|ostra|vieira", "Almeja", {"porcion_comestible": 0.30}),
+    ((32, 150), r"langostino.*pelad", "Langostino, crudo", {}),
     ((32, 150), r"langostino", "Langostino, crudo", {"porcion_comestible": 0.45}),
+    ((32, 150), r"gamba.*pelad", "Gamba roja, cruda", {}),
     ((32,), r"gamba|gambon|langostino|camaron|cigala|bogavante|cangrejo|buey", "Gamba roja, cruda", {"porcion_comestible": 0.45}),
     ((123,), r"mejillon", "Mejillón", {}),
     ((123,), r"almeja|almejon|berberecho", "Almeja", {}),
@@ -385,6 +388,7 @@ R: list[Regla] = [
     ((48,), r".", X, {}),
     ((50,), r"jamon|paleta", "Jamon serrano", {}),
     ((50,), r".", X, {}),
+    ((51,), r"pavo|pollo", "Pavo, fiambre", {}),
     ((51,), r"salchichon", "Salchichón", {}),
     ((51,), r"fuet|longaniza", "Fuet", {}),
     ((51,), r"lomo", "Lomo embuchado", {}),
@@ -393,10 +397,11 @@ R: list[Regla] = [
     ((52,), r"frankfurt|cocidas|viena", 'Salchicha, tipo "frankfurt"', {}),
     ((52,), r"salchicha", "Salchicha fresca, cruda", {}),
     ((52,), r".", X, {}),
+    ((169, 170), r"ximenez|moscatel|dulce|oloroso", X, {}),  # vinos dulces: no son vino de cocina
     ((169,), r"vino", "Vino tinto", {}),
     ((170,), r"vino", "Vino blanco", {}),
     ((169, 170), r".", X, {}),
-    ((86,), r"a la taza", X, {}),
+    ((86,), r"a la taza|\bcero\b|0%", X, {}),  # sin azúcar: BEDCA solo tiene el azucarado
     ((86,), r"cacao soluble|cacao en polvo", "Cacao en polvo, azucarado", {}),
     ((86,), r".", X, {}),
     ((142,), r"\btofu\b", "Tofu", {}),
@@ -421,7 +426,8 @@ def bedca_index(bedca: pd.DataFrame) -> dict[str, int]:
     best: dict[str, tuple[int, int]] = {}
     for name, bid, k in zip(bedca.bedca_nombre, bedca.bedca_id, known, strict=True):
         key = norm(name)
-        if key not in best or k > best[key][1]:
+        # a igualdad de nutrientes, el id menor: el orden de las filas de bedca.parquet no es estable
+        if key not in best or k > best[key][1] or (k == best[key][1] and int(bid) < best[key][0]):
             best[key] = (int(bid), int(k))
     return {k: v[0] for k, v in best.items()}
 
