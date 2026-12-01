@@ -932,7 +932,7 @@ mercadona_id;nombre;bedca_id;bedca_nombre;confianza;revisado;excluir;porcion_com
 24249;Anillas de pota Argentina Hacendado congeladas;807;Calamar, crudo;100;sí;no;1.0;;;
 24256;Tinta de sepia Nortindal congelada;1854;Sepia;100;sí;sí;0.8;;;
 24260;Gambón grande congelado;817;Gamba roja, cruda;100;sí;no;0.45;;;
-24267;Camarón boreal cocido y pelado Royal Greenland ultracongelado;817;Gamba roja, cruda;100;sí;no;0.45;;;
+24267;Camarón boreal cocido y pelado Royal Greenland ultracongelado;817;Gamba roja, cruda;100;sí;no;1.0;;;
 24274;Sepia faraónica troceada limpia Hacendado congelada;2635;Sepia;100;sí;no;1.0;;;
 24324;Merluza del Cabo sin cabeza Hacendado ultracongelada;2347;Merluza fresca;100;sí;no;1.0;;;
 24340;Cola de rape del Cabo sin piel Hacendado ultracongelada;1918;Rape, cruda;100;sí;no;1.0;;;
@@ -1431,10 +1431,10 @@ mercadona_id;nombre;bedca_id;bedca_nombre;confianza;revisado;excluir;porcion_com
 62320;Buey de mar cocido Hacendado congelado;817;Gamba roja, cruda;100;sí;no;0.45;;;
 62322;Cigala cruda mediana Hacendado ultracongelada;817;Gamba roja, cruda;100;sí;no;0.45;;;
 62380;Bogavante americano crudo Hacendado ultracongelado;817;Gamba roja, cruda;100;sí;no;0.45;;;
-62396;Carne de mejillón cocido Hacendado ultracongelado;2345;Mejillon;100;sí;no;0.35;;;
+62396;Carne de mejillón cocido Hacendado ultracongelado;2345;Mejillon;100;sí;no;1.0;;;
 62401;Mejillón de Chile entero cocido Hacendado ultracongelado;2345;Mejillon;100;sí;no;0.35;;;
 62403;Palitos de surimi Hacendado ultracongelados;1803;Surimi;100;sí;sí;1.0;;;
-62432;Carne de Vieira Hacendado ultracongelada;2640;Almeja;100;sí;no;0.3;;;
+62432;Carne de Vieira Hacendado ultracongelada;2640;Almeja;100;sí;no;1.0;;;
 62501;Muslitos de surimi Hacendado ultracongelados;1803;Surimi;100;sí;sí;1.0;;;
 62502;Palitos de surimi Hacendado;1803;Surimi;100;sí;sí;1.0;;;
 62503;Delicias del mar de surimi Hacendado;1803;Surimi;100;sí;sí;1.0;;;
