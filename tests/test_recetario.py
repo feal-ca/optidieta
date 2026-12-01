@@ -180,3 +180,12 @@ def test_dietas_sin_comprobar_si_hay_omitidos():
     assert "sin_gluten" in set(fila.loc["t:lentejas", "dietas"])
     assert set(fila.loc["t:lentejas", "dietas_sin_comprobar"]) == set(fila.loc["t:lentejas", "dietas"])
     assert list(fila.loc["t:limpia", "dietas_sin_comprobar"]) == []
+
+
+def test_cobertura_estricta_solo_cuenta_dietas_comprobadas():
+    omit = ing(0, 2, "nucleo", falta="salsa inglesa", lo=1.8, hi=2.2)
+    rs = [lentejas(f"t:l{k}", ingredientes=(*lentejas().ingredientes, omit)) for k in range(40)]
+    c = cobertura(comp(rs)[0]).set_index(["dieta", "estacion", "tipo"])
+    assert c.loc[("vegana", "invierno", "comida_cena"), "recetas"] == 0
+    assert c.loc[("sin_lactosa", "invierno", "comida_cena"), "recetas"] == 40  # adaptable: cuentan las dos
+    assert c.loc[("omnivora", "invierno", "comida_cena"), "recetas"] == 40

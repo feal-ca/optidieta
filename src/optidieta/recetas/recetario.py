@@ -14,6 +14,7 @@ from optidieta.textutil import norm
 
 ESTACIONES = {"invierno": {12, 1, 2}, "primavera": {3, 4, 5}, "verano": {6, 7, 8}, "otono": {9, 10, 11}}
 DIETAS_COBERTURA = ("omnivora", "vegetariana", "vegana", "sin_gluten", "sin_lactosa")
+DIETAS_ESTRICTAS = ("vegetariana", "vegana", "sin_gluten")  # sin lactosa es adaptable (spec)
 MINIMOS = {"comida_cena": 40, "desayuno_merienda": 10}
 COLS_ING = ["receta_id", "orden", "texto", "alimento_id", "g_racion", "g_min", "g_max", "papel", "grupo_equiv",
             "g_estimado"]
@@ -67,7 +68,9 @@ def alimentos_que_faltan(revision: pd.DataFrame) -> pd.DataFrame:
 
 
 def cobertura(recetas: pd.DataFrame) -> pd.DataFrame:
-    """Recetas válidas por dieta × estación (temporada estricta) × tipo, con `ok` según los mínimos de la spec."""
+    """Recetas válidas por dieta × estación (temporada estricta) × tipo, con `ok` según los mínimos de la spec.
+
+    En las dietas estrictas solo cuentan las recetas con la dieta comprobada (sin ingredientes omitidos)."""
     filas = []
     for dieta in DIETAS_COBERTURA:
         for est, meses in ESTACIONES.items():
@@ -78,6 +81,8 @@ def cobertura(recetas: pd.DataFrame) -> pd.DataFrame:
                     if (tipo == "comida_cena") != principal:
                         continue
                     if dieta != "omnivora" and dieta not in set(r.dietas):
+                        continue
+                    if dieta in DIETAS_ESTRICTAS and dieta in set(r.dietas_sin_comprobar):
                         continue
                     if meses & set(r.meses_estricta):
                         n += 1
