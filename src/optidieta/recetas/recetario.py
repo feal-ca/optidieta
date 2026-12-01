@@ -39,6 +39,9 @@ def compilar(recetas: list[Receta], alimentos: Mapping[int, Alimento], kcal_100g
             "total_min": r.total_min, "tiempo_estimado": r.tiempo_estimado, "nevera_dias": r.nevera_dias,
             "congelable": r.congelable, "tipo_plato": r.tipo_plato,
             "franjas": sorted(r.franjas), "dietas": sorted(dietas(r, alimentos)),
+            # con ingredientes omitidos (no están en el catálogo) nadie ha comprobado sus alérgenos ni su origen:
+            # el modelo semanal no las usa para restricciones estrictas (celíacos, alergias, vegana)
+            "dietas_sin_comprobar": sorted(dietas(r, alimentos)) if omitidos else [],
             "meses_amplia": sorted(temporada(r, temporada_amplia)),
             "meses_estricta": sorted(temporada(r, temporada_estricta)),
             "kcal_racion": round(sum(i.g_racion * kcal_100g.get(i.alimento_id, 0.0) / 100 for i in r.ingredientes),

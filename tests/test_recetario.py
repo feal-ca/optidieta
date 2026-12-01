@@ -171,3 +171,12 @@ def test_muestra_redondea_rangos():
     rec, ings, _ = comp([r])
     _, html = muestra(rec, ings, {}, 1, seed=0)
     assert "50.6–61.9" in html and "50.625" not in html
+
+
+def test_dietas_sin_comprobar_si_hay_omitidos():
+    r = lentejas(ingredientes=(*lentejas().ingredientes, ing(0, 2, "nucleo", falta="salsa inglesa", lo=1.8, hi=2.2)))
+    rec, _, _ = comp([r, lentejas("t:limpia")])
+    fila = rec.set_index("id")
+    assert "sin_gluten" in set(fila.loc["t:lentejas", "dietas"])
+    assert set(fila.loc["t:lentejas", "dietas_sin_comprobar"]) == set(fila.loc["t:lentejas", "dietas"])
+    assert list(fila.loc["t:limpia", "dietas_sin_comprobar"]) == []

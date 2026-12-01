@@ -167,6 +167,8 @@ Restricciones de dieta (pedidas explícitamente por el usuario): vegetariana, ve
 - Estrictas: alergias, sin gluten, vegetariana y vegana. Las comidas comunes respetan la unión de las del hogar (si uno es celíaco, la comida y la cena son sin gluten para todos).
 - Adaptables: sin lactosa. La receta común se mantiene y la ración de esa persona usa la variante del producto (leche, yogur o queso sin lactosa). En el modelo es lineal: la parte de esa persona de cada ingrediente con lactosa se compra en un producto sin lactosa del mismo grupo de equivalentes.
 
+Una receta con ingredientes omitidos (menores u opcionales que no están en el catálogo) lleva sus dietas como "sin comprobar" (revisado con el usuario): nadie ha mirado sus alérgenos ni su origen. Para las restricciones estrictas solo cuentan las recetas con la dieta comprobada; para el resto sirven las dos.
+
 Los añadidos por persona respetan solo las restricciones de esa persona. Las variantes por persona para vegetarianos en un hogar omnívoro (lentejas en lugar de pollo solo para uno) quedan para después.
 
 Compatibilidad de productos (revisado con el usuario): el reglamento europeo 1169/2011 obliga a declarar los 14 alérgenos en la lista de ingredientes de todo producto envasado, así que un alérgeno no declarado se considera ausente. Un producto de un solo ingrediente (pollo, fruta, legumbre seca) se juzga por su alimento genérico. Las trazas ("puede contener") excluyen el producto para alergias y para celíacos, y no cuentan para la lactosa. Solo se excluye por falta de datos un producto compuesto que no tenga ni lista de ingredientes ni alérgenos.
