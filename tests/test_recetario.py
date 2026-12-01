@@ -42,6 +42,13 @@ def lentejas(id_="t:lentejas", **kw):
     return Receta(**base)
 
 
+def distinta(id_, base=None, **kw):
+    """Receta con nombre propio que no se parece al de las demás (para que compilar no la tome por duplicada)."""
+    import hashlib
+    nombre = hashlib.sha1(id_.encode()).hexdigest()[:12]
+    return (base or lentejas)(id_, nombre=nombre, **kw)
+
+
 def tostada(id_="t:tostada", **kw):
     base = dict(ingredientes=(ing(2160, 60), ing(2421, 50), ing(2543, 10, "ajustable", lo=5, hi=15)),
                 franjas=frozenset({"desayuno", "merienda"}), nombre="Tostada con tomate", activo_min=5,
@@ -82,7 +89,7 @@ def test_alimentos_que_faltan():
 
 
 def test_cobertura():
-    rs = [lentejas(f"t:l{k}") for k in range(40)] + [tostada(f"t:t{k}") for k in range(10)]
+    rs = [distinta(f"t:l{k}") for k in range(40)] + [distinta(f"t:t{k}", tostada) for k in range(10)]
     c = cobertura(comp(rs)[0])
     assert len(c) == 5 * 4 * 2
     fila = c.set_index(["dieta", "estacion", "tipo"])
@@ -117,7 +124,7 @@ def test_alimento_de_otro_estado():  # Review Focus 1
 
 
 def test_muestra():
-    rec, ings, _ = comp([lentejas(f"t:{k}") for k in range(5)])
+    rec, ings, _ = comp([distinta(f"t:{k}") for k in range(5)])
     orig = {f"t:{k}": RecetaBruta(f"t:{k}", "t", "https://x", "", "Llenties", 4, ("320 g de llenties",),
                                   ("Coeu-les",), None, "comida", None) for k in range(5)}
     csv, html = muestra(rec, ings, orig, 3, seed=0)
@@ -176,7 +183,7 @@ def test_muestra_redondea_rangos():
 
 def test_dietas_sin_comprobar_si_hay_omitidos():
     r = lentejas(ingredientes=(*lentejas().ingredientes, ing(0, 2, "nucleo", falta="salsa inglesa", lo=1.8, hi=2.2)))
-    rec, _, _ = comp([r, lentejas("t:limpia")])
+    rec, _, _ = comp([r, distinta("t:limpia")])
     fila = rec.set_index("id")
     assert "sin_gluten" in set(fila.loc["t:lentejas", "dietas"])
     assert set(fila.loc["t:lentejas", "dietas_sin_comprobar"]) == set(fila.loc["t:lentejas", "dietas"])
@@ -185,7 +192,7 @@ def test_dietas_sin_comprobar_si_hay_omitidos():
 
 def test_cobertura_estricta_solo_cuenta_dietas_comprobadas():
     omit = ing(0, 2, "nucleo", falta="salsa inglesa", lo=1.8, hi=2.2)
-    rs = [lentejas(f"t:l{k}", ingredientes=(*lentejas().ingredientes, omit)) for k in range(40)]
+    rs = [distinta(f"t:l{k}", ingredientes=(*lentejas().ingredientes, omit)) for k in range(40)]
     c = cobertura(comp(rs)[0]).set_index(["dieta", "estacion", "tipo"])
     assert c.loc[("vegana", "invierno", "comida_cena"), "recetas"] == 0
     assert c.loc[("sin_lactosa", "invierno", "comida_cena"), "recetas"] == 40  # adaptable: cuentan las dos
@@ -230,3 +237,15 @@ def test_regex_nombres():
     assert _cumple_omitido("leche de coco", "vegana") and _cumple_omitido("leche de coco", "sin_lactosa")
     assert _cumple_omitido("harina de maíz", "sin_gluten") and not _cumple_omitido("pan rallado", "sin_gluten")
     assert _cumple_omitido("caldo vegetal", "vegana") and _cumple_omitido("esencia de vainilla", "vegana")
+
+
+def test_compilar_quita_duplicados_entre_fuentes():
+    a = lentejas("aspcat:bunyols-carabasso-alfabrega", nombre="Buñuelos de calabacín y albahaca", fuente="canalsalut")
+    b = lentejas("facils:bunyols-de-carbasso-i-alfabrega", nombre="Buñuelos de calabacín y albahaca",
+                 fuente="receptari:facils")
+    c = lentejas("abuela:9519", nombre="Buñuelos de calabacin con albahaca", fuente="abuela")
+    d = lentejas("abuela:1", nombre="Lentejas con chorizo", fuente="abuela")
+    rec, _, rev = comp([c, b, a, d])
+    assert sorted(rec.id) == ["abuela:1", "aspcat:bunyols-carabasso-alfabrega"]
+    assert set(rev.receta_id) == {"facils:bunyols-de-carbasso-i-alfabrega", "abuela:9519"}
+    assert all("duplicada de aspcat:bunyols-carabasso-alfabrega" in p for p in rev.problemas)

@@ -27,8 +27,10 @@ def compilar(recetas: list[Receta], alimentos: Mapping[int, Alimento], kcal_100g
              ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """(recetas, ingredientes, revisión). Una receta con algún problema va solo a revisión."""
     filas, ings, rev = [], [], []
+    problemas_de = {r.id: problemas(r, alimentos, kcal_100g, equivalentes) for r in recetas}
+    duplicada_de = _duplicadas([r for r in recetas if not problemas_de[r.id]])
     for r in recetas:
-        ps = problemas(r, alimentos, kcal_100g, equivalentes)
+        ps = problemas_de[r.id] or ([f"duplicada de {duplicada_de[r.id]}"] if r.id in duplicada_de else [])
         # si la receta es válida, lo que falta son opcionales o ingredientes menores: se omiten de la tabla de
         # ingredientes, pero las dietas y la temporada se calculan con la receta completa
         omitidos = [i.falta for i in r.ingredientes if i.falta]
@@ -59,6 +61,35 @@ def compilar(recetas: list[Receta], alimentos: Mapping[int, Alimento], kcal_100g
                          "grupo_equiv": i.grupo_equiv, "g_estimado": i.g_estimado})
     return (pd.DataFrame(filas), pd.DataFrame(ings, columns=COLS_ING),
             pd.DataFrame(rev, columns=["receta_id", "nombre", "url", "problemas", "faltan"]))
+
+
+_PRIORIDAD_FUENTE = {"canalsalut": 0, "abuela": 2}  # recetarios de la ASPCAT ("receptari:…"): 1
+
+
+def _nucleo(r: Receta) -> set[int]:
+    return {i.alimento_id for i in r.ingredientes if i.papel in ("nucleo", "sustituible") and not i.falta}
+
+
+def _duplicadas(recetas: list[Receta]) -> dict[str, str]:
+    """id → id de la receta que se queda. Misma receta: nombre en castellano casi igual y núcleo casi igual.
+
+    Gana Canal Salut, luego los recetarios de la ASPCAT, luego RecetasDeLaAbuela; dentro de cada una, el id menor.
+    La preselección ya quita duplicados por nombre, pero allí los nombres están en el idioma de la fuente."""
+    from rapidfuzz import fuzz
+
+    orden = sorted(recetas, key=lambda r: (_PRIORIDAD_FUENTE.get(r.fuente, 1), r.id))
+    quedan: list[tuple[Receta, str, set[int]]] = []
+    out: dict[str, str] = {}
+    for r in orden:
+        nombre, nucleo = norm(r.nombre), _nucleo(r)
+        for q, q_nombre, q_nucleo in quedan:
+            union = nucleo | q_nucleo
+            if fuzz.token_sort_ratio(nombre, q_nombre) >= 85 and union and len(nucleo & q_nucleo) / len(union) >= 0.8:
+                out[r.id] = q.id
+                break
+        else:
+            quedan.append((r, nombre, nucleo))
+    return out
 
 
 def alimentos_que_faltan(revision: pd.DataFrame) -> pd.DataFrame:
