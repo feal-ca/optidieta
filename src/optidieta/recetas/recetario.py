@@ -103,18 +103,30 @@ def alimentos_que_faltan(revision: pd.DataFrame) -> pd.DataFrame:
     return out.sort_values(["recetas", "alimento"], ascending=[False, True]).reset_index(drop=True)
 
 
+def _tipo_cobertura(tipo_plato: str, franjas: frozenset[str]) -> str:
+    """Celda de cobertura de una receta. Una comida o cena se cierra con un plato único o un segundo (el primero,
+    la guarnición y el postre la acompañan); un desayuno, con una receta de desayuno. Sin tipo, por la franja."""
+    if tipo_plato in ("unico", "segundo"):
+        return "comida_cena"
+    if tipo_plato == "desayuno":
+        return "desayuno_merienda"
+    if tipo_plato:
+        return ""
+    return "comida_cena" if es_principal(franjas) else "desayuno_merienda"
+
+
 def cobertura(recetas: pd.DataFrame) -> pd.DataFrame:
     """Recetas válidas por dieta × estación (temporada estricta) × tipo, con `ok` según los mínimos de la spec.
 
-    En las dietas estrictas solo cuentan las recetas con la dieta comprobada (sin ingredientes omitidos)."""
+    En las dietas estrictas solo cuentan las recetas con la dieta comprobada (sin ingredientes omitidos). Por tipo de
+    plato, en comida y cena cuentan los únicos y los segundos, y en desayuno y merienda los de desayuno."""
     filas = []
     for dieta in DIETAS_COBERTURA:
         for est, meses in ESTACIONES.items():
             for tipo, minimo in MINIMOS.items():
                 n = 0
                 for r in recetas.itertuples():
-                    principal = es_principal(frozenset(r.franjas))
-                    if (tipo == "comida_cena") != principal:
+                    if _tipo_cobertura(r.tipo_plato, frozenset(r.franjas)) != tipo:
                         continue
                     if dieta != "omnivora" and dieta not in set(r.dietas):
                         continue

@@ -249,3 +249,16 @@ def test_compilar_quita_duplicados_entre_fuentes():
     assert sorted(rec.id) == ["abuela:1", "aspcat:bunyols-carabasso-alfabrega"]
     assert set(rev.receta_id) == {"facils:bunyols-de-carbasso-i-alfabrega", "abuela:9519"}
     assert all("duplicada de aspcat:bunyols-carabasso-alfabrega" in p for p in rev.problemas)
+
+
+def test_cobertura_cuenta_por_tipo_de_plato():
+    rs = ([distinta(f"t:u{k}", tipo_plato="unico") for k in range(3)]
+          + [distinta(f"t:s{k}", tipo_plato="segundo") for k in range(2)]
+          + [distinta(f"t:p{k}", tipo_plato="primero") for k in range(4)]
+          + [distinta(f"t:g{k}", tipo_plato="guarnicion",
+                      ingredientes=(ing(2403, 150), ing(2543, 5, "ajustable", lo=5, hi=15))) for k in range(5)]
+          + [distinta(f"t:d{k}", tostada, tipo_plato="desayuno") for k in range(2)]
+          + [distinta(f"t:x{k}", tostada, tipo_plato="postre") for k in range(6)])
+    c = cobertura(comp(rs)[0]).set_index(["dieta", "estacion", "tipo"])
+    assert c.loc[("omnivora", "verano", "comida_cena"), "recetas"] == 5  # únicos y segundos
+    assert c.loc[("omnivora", "verano", "desayuno_merienda"), "recetas"] == 2  # sin los postres
